@@ -14,7 +14,6 @@ def test_logging_failed():
     lead.log_contact_attempt(date(2026, 11, 10), CommunicationChannel.WHATSAPP, False, LeadStatus.TRYING)
     assert lead.status == LeadStatus.TRYING
 
-
 def test_lead_in_trying_becomes_contacted_after_successful_attempt():
     lead = Lead(name="Ana")
     lead.log_contact_attempt(date(2026, 11, 10), CommunicationChannel.PHONE, True, LeadStatus.TRYING)
@@ -108,3 +107,5 @@ def test_log_contact_won():
     lead = Lead(name="Ana")
     lead.log_contact_attempt(date(2026, 11, 10), CommunicationChannel.PHONE, True, LeadStatus.CLOSED)
     assert lead.status == LeadStatus.CLOSED
+
+    
