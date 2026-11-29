@@ -1,0 +1,2 @@
+holds interfaces that the domain and use cases need from the outside world. 
+says what is needed, not how.

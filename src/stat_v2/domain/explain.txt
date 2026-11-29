@@ -1,0 +1,1 @@
+classes and their behaviour so I can do TDD before implementing the database and endpoints. 
