@@ -55,7 +55,7 @@ def test_welcoming_month():
     assert True == student.welcoming_followup(date(2026, 11, 10))
 
 def test_annual_renewal_raises():
-    student = Student(name="Ana", start_date=date(2026, 10, 10), payment_type=Payment.PIF) 
+    student = Student(name="Ana", start_date=date(2026, 10, 10), end_date=date(2026, 12, 10), payment_type=Payment.PIF) 
     with pytest.raises(ValueError):
         student.renewal_due(date(2027, 9, 25))
 
@@ -69,8 +69,9 @@ def test_multi_year_renewal_due():
     assert True == student.renewal_due(date(2026, 11, 29))
 
 def test_renewal_due_monthly():
-    student = Student(name="Ana", start_date=date(2026, 10, 10), payment_type=Payment.MONTHLY, plan_end=date(2026, 11, 10)) 
-    assert False == student.renewal_due(date(2027, 9, 11))
+    student = Student(name="Ana", start_date=date(2026, 10, 10), payment_type=Payment.MONTHLY, plan_end=date(2027, 11, 10)) 
+    with pytest.raises(ValueError):
+            student.renewal_due(date(2027, 9, 25))
 
 def test_followup_one_month_feb():
     student = Student(name="Ana", start_date=date(2025, 1, 31))
