@@ -14,3 +14,7 @@ class LeadRepository(ABC):
     @abstractmethod
     def list_all(self) -> list[Lead]:
         """Return every lead."""
+
+    @abstractmethod
+    def update(self, lead: Lead) -> None:
+        """Persist changes to an existing lead."""

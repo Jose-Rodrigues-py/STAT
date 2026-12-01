@@ -17,3 +17,8 @@ class InMemoryLeadRepository(LeadRepository):
 
     def list_all(self) -> list[Lead]:
         return list(self._leads.values())
+
+    def update(self, lead: Lead) -> None:
+        if lead.id is None or lead.id not in self._leads:
+            raise KeyError(f"Lead {lead.id} does not exist")
+        self._leads[lead.id] = lead

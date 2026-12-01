@@ -61,7 +61,7 @@ class Lead:
     def last_contact(self) -> date | None:
         return max((c.when for c in self.contacts), default=None)
 
-    def is_lost(self) -> bool:
+    def is_not_lost(self) -> bool:
         if self.status == LeadStatus.LOST:
             return False
         return True
@@ -93,12 +93,12 @@ class Lead:
 
     def scheduling(self) -> None:
         # does not need verification, because a new lead may go to that step directly, without having to go through contacted
-        if self.is_lost():
+        if self.is_not_lost():
             self.status = LeadStatus.SCHEDULING
 
     def book_intro(self) -> None:
         # does not need verification, because a new lead may book directly, without having to go through contacted
-        if self.is_lost():
+        if self.is_not_lost():
             self.status = LeadStatus.INTRO_BOOKED
 
     def mark_intro_done(self) -> None:
@@ -109,7 +109,7 @@ class Lead:
     def cancel_intro(self) -> None:
         if self.status != LeadStatus.INTRO_BOOKED:
             raise ValueError("cannot cancel an intro if it hadn't been booked yet.")
-        if self.is_lost():
+        if self.is_not_lost():
             self.status = LeadStatus.INTRO_CANCELLED
 
     def lost(self, reason: str) -> None:
@@ -119,9 +119,9 @@ class Lead:
         self.lost_reason = reason
 
     def won(self) -> None:
-        if self.is_lost():
+        if self.is_not_lost() and not self.status == LeadStatus.CLOSED:
             self.status = LeadStatus.CLOSED
 
     def add_comment(self, text: str, when: date) -> None:
-        if self.is_lost():
+        if self.is_not_lost():
             self.comments.append(Comment(text, when))

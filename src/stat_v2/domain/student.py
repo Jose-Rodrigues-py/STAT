@@ -48,6 +48,7 @@ class Student:
     pin: str | None = None 
 
     start_date: date | None = None
+    plan_end: date | None = None
     end_date: date | None = None    # past students, if active == None, else == date
     
     academy: Academy | None = None
@@ -58,7 +59,7 @@ class Student:
     next_contact: date | None = None
     comments: list[Comment] = field(default_factory=list)
 
-    amount_due_cents: int | None = None
+    amount_due_cents: int = 0 # is this valid
     payment_type: Payment | None = None
     
     @property
@@ -69,8 +70,9 @@ class Student:
     def owes_money(self) -> bool:
         return self.amount_due_cents != 0
 
+    @property
     def is_active(self) -> bool:
-            return self.end_date == None and self.start_date != None
+            return self.end_date is None and self.start_date is not None
     
     def add_comment(self, text: str, when: date) -> None:
         self.comments.append(Comment(text, when))
@@ -84,6 +86,8 @@ class Student:
         return age
 
     def is_birthday(self, day: date) -> bool:
+        if self.date_of_birth is None: 
+            raise ValueError
         if day.month == self.date_of_birth.month and day.day == self.date_of_birth.day:
             return True
         return False
@@ -97,32 +101,18 @@ class Student:
         return self.next_contact is not None and self.next_contact <= when
 
     def welcoming_followup(self, when: date) -> bool:
-        """ seperate from needs follow up because of future scripts"""
-        if not self.is_active:
+        """Separate from needs follow-up because of future scripts."""
+        if not self.is_active or self.start_date is None:
             return False
-        if abs((when - self.start_date).days) == 7:
-                return True
-        months_apart = abs((when.year - self.start_date.year) * 12 + (when.month - self.start_date.month))
-        if months_apart == 1 and when.day == self.start_date.day:
+        if (when - self.start_date).days == 7:
             return True
+        if when == self.start_date + relativedelta(months=1):
+            return True
+        return False
 
     def renewal_due(self, when: date) -> bool:
+        
         if not self.is_active or self.payment_type != Payment.PIF:
             return False
 
-        renewal_date = self.start_date + relativedelta(years=1)
-
-        return when <= renewal_date <= when + relativedelta(months=1)
-
-
-"""
-in_risk
-birthday
-birthday offer (later)
-in service: 
-    - follow up 1 week, 1 month after getting started
-    - 1 month prior to yearly plan getting over
-    - get all in-risk
-    - get all in one type of plan
-    - get all who owe money
-"""
+        return when <= self.plan_end <= when + relativedelta(months=1)
