@@ -13,6 +13,8 @@ class LeadStatus(Enum):
     SCHEDULING = "scheduling"
     LOST = "lost"
     CLOSED = "closed"
+    CLOSING = "closing"
+    INVALID = "invalid"
 
 class Academy(Enum):
     CO = "campo_ourique"

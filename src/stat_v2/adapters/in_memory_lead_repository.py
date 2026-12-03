@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from stat_v2.domain.lead import Lead
 from stat_v2.ports.lead_repository import LeadRepository
 
@@ -7,18 +9,21 @@ class InMemoryLeadRepository(LeadRepository):
         self._next_id = 1
 
     def add(self, lead: Lead) -> Lead:
-        lead.id = self._next_id
-        self._leads[lead.id] = lead
+        entity = deepcopy(lead)
+        entity.id = self._next_id
         self._next_id += 1
-        return lead
+        self._leads[entity.id] = entity
+        return deepcopy(entity)
 
     def get(self, lead_id: int) -> Lead | None:
-        return self._leads.get(lead_id)
+        lead = self._leads.get(lead_id)
+        return deepcopy(lead) if lead is not None else None
 
     def list_all(self) -> list[Lead]:
-        return list(self._leads.values())
+        ordered = sorted(self._leads.values(), key=lambda item: item.id or 0)
+        return [deepcopy(item) for item in ordered]
 
     def update(self, lead: Lead) -> None:
         if lead.id is None or lead.id not in self._leads:
             raise KeyError(f"Lead {lead.id} does not exist")
-        self._leads[lead.id] = lead
+        self._leads[lead.id] = deepcopy(lead)
