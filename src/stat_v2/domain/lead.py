@@ -32,6 +32,9 @@ class Origin(Enum):
     WOM = "word_of_mouth"
     SOCIALS = "socials"
     GOOGLE = "google"
+    WI = "walk_in"
+    REF = "referral"
+    EV = "event"
 
 @dataclass
 class Comment:
