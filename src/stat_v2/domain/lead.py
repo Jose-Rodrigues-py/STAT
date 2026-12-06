@@ -1,7 +1,10 @@
 from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
+
 from stat_v2.domain.contact import Contact, CommunicationChannel
+from stat_v2.domain.academy import Academy
+from stat_v2.domain.comment import Comment
 
 class LeadStatus(Enum):
     NEW = "new"
@@ -16,14 +19,6 @@ class LeadStatus(Enum):
     CLOSING = "closing"
     INVALID = "invalid"
 
-class Academy(Enum):
-    CO = "campo_ourique"
-    RTL = "restelo"
-    CSC = "cascais"
-    CP = "campo_pequeno"
-    PDN = "parque_nacoes"
-    PRT = "porto"
-
 class AgeGroup(Enum):
     ADULTS = "adults"
     KIDS = "kids"
@@ -37,11 +32,6 @@ class Origin(Enum):
     WI = "walk_in"
     REF = "referral"
     EV = "event"
-
-@dataclass
-class Comment:
-    text: str
-    when: date
 
 @dataclass
 class Lead:

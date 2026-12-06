@@ -1,16 +1,11 @@
 from dataclasses import dataclass, field
-from datetime import date
 from enum import Enum
-from stat_v2.domain.contact import Contact, CommunicationChannel
 from dateutil.relativedelta import relativedelta
+from datetime import date
 
-class Academy(Enum): # should move this into another file (avoid repetition?)
-    CO = "campo_ourique"
-    RTL = "restelo"
-    CSC = "cascais"
-    CP = "campo_pequeno"
-    PDN = "parque_nacoes"
-    PRT = "porto"
+from stat_v2.domain.contact import Contact, CommunicationChannel
+from stat_v2.domain.academy import Academy
+from stat_v2.domain.comment import Comment
 
 class Payment(Enum):
     PIF = "pif" # yearly
@@ -37,11 +32,6 @@ class Program(Enum):
     BLACKBELTS = "blackbelts"
     BLACKBELTS_KIDS = "blackbelts_kits"
     PT = "pt"
-
-@dataclass
-class Comment: # should move this into another file (avoid repetition?)
-    text: str
-    when: date
 
 @dataclass
 class Student: 
