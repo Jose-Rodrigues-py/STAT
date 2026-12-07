@@ -6,19 +6,14 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from stat_v2.domain.academy import Academy
 from stat_v2.domain.contact import CommunicationChannel
 from stat_v2.domain.lead import AgeGroup, LeadStatus, Origin
-from stat_v2.domain.student import Payment, Program, State
+from stat_v2.domain.student import Payment, State
+from stat_v2.domain.program import Program
 
 class Base(DeclarativeBase):
     pass
 
 def enum_column(enum_cls):
-    return SqlEnum(
-        enum_cls,
-        native_enum=False,
-        length=30,
-        values_callable=lambda e: [member.value for member in e],
-    )
-
+    return SqlEnum(enum_cls, native_enum=False, length=30, values_callable=lambda e: [member.value for member in e])
 
 class LeadCommentRow(Base):
     __tablename__ = "lead_comment"

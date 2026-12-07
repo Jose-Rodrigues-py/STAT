@@ -1,7 +1,8 @@
 import pytest
 
 from datetime import date
-from stat_v2.domain.student import Student, State, Program, Payment
+from stat_v2.domain.student import Student, State, Payment
+from stat_v2.domain.program import Program
 from stat_v2.domain.contact import CommunicationChannel, Contact
 
 def test_age():

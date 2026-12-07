@@ -5,6 +5,7 @@ from datetime import date
 
 from stat_v2.domain.contact import Contact, CommunicationChannel
 from stat_v2.domain.academy import Academy
+from stat_v2.domain.program import Program
 from stat_v2.domain.comment import Comment
 
 class Payment(Enum):
@@ -17,21 +18,6 @@ class State(Enum):
     CAUTION = "caution"
     STABLE = "stable"
     VERY_GOOD = "very_good"
-
-class Program(Enum):
-    TINY_TIGERS = "tiny_tigers"
-    TIGERS_INICIADOS = "tigers_iniciados"
-    TIGERS_AVACADOS = "tigers_avancados"
-    KIDS_INICIADOS = "kids_iniciados"
-    KIDS_AVANCADO = "kids_avancados"
-    TEENS = "teens"
-    ADULTS = "adultos"
-    LEGENDS = "legends"
-    KRAV = "krav"
-    FITBOXE = "fitboxe"
-    BLACKBELTS = "blackbelts"
-    BLACKBELTS_KIDS = "blackbelts_kits"
-    PT = "pt"
 
 @dataclass
 class Student: 
