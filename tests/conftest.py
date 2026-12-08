@@ -5,7 +5,10 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
+from fastapi.testclient import TestClient
 
+from stat_v2.db.session import get_session
+from stat_v2.main import app
 from stat_v2.db.models import Base
 
 load_dotenv()
@@ -33,3 +36,9 @@ def session(engine):
     session.close()
     transaction.rollback()      # undo whatever the test wrote
     connection.close()
+
+@pytest.fixture
+def client(session):
+    app.dependency_overrides[get_session] = lambda: session
+    yield TestClient(app)
+    app.dependency_overrides.clear()

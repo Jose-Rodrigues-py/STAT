@@ -1,0 +1,17 @@
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+
+from stat_v2.api.leads import router as leads_router
+from stat_v2.api.students import router as students_router
+
+app = FastAPI(title="STAT")
+app.include_router(leads_router)
+app.include_router(students_router)
+
+
+@app.exception_handler(ValueError)
+async def domain_error(request, exc: ValueError):
+    if isinstance(exc, ValidationError):
+        raise exc
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
