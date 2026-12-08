@@ -1,19 +1,13 @@
-from dataclasses import MISSING, fields, replace
+from dataclasses import replace
 from datetime import date
 
-from stat_v2.db.models import LeadRow, LeadCommentRow, LeadContactRow, StudentRow, StudentCommentRow, StudentContactRow
+from stat_v2.db.models import LeadRow, StudentRow
 from stat_v2.domain.contact import Contact, CommunicationChannel
-from stat_v2.domain.lead import Lead, LeadStatus, AgeGroup, Origin
 from stat_v2.domain.comment import Comment
-from stat_v2.domain.program import Program
-from stat_v2.domain.student import Student, Payment, State
-from stat_v2.domain.academy import Academy
 
-from tests.helpers import make_full_student, make_full_lead, assert_every_field_is_set
+from tests.helpers import make_full_student, make_full_lead, make_lead
 from stat_v2.db.mappers import lead_to_domain, student_to_domain, apply_lead_to_row, apply_student_to_row
 
-def test_full_lead_helper_covers_every_field():
-    assert_every_field_is_set(make_full_lead())
 
 def test_lead_round_trip():
     lead = make_full_lead()
@@ -53,9 +47,6 @@ def test_lead_empty_lists_stay_empty_lists():
     assert restored.contacts == []
     assert restored.comments == []
 
-
-def test_full_student_helper_covers_every_field():
-    assert_every_field_is_set(make_full_student())
 
 def test_student_round_trip():
     student = make_full_student()

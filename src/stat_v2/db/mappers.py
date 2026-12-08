@@ -26,6 +26,7 @@ def lead_to_domain(row: LeadRow) -> Lead:
         program=row.program,
         comments=[Comment(text=c.text, when=c.when) for c in row.comments],
         contacts=[Contact(when=c.when, channel=c.channel, answered=c.answered) for c in row.contacts],
+        reactivation_sent=row.reactivation_sent,
     )
 
 def apply_lead_to_row(lead: Lead, row: LeadRow) -> None:
@@ -40,6 +41,7 @@ def apply_lead_to_row(lead: Lead, row: LeadRow) -> None:
     row.program = lead.program
     row.comments = [LeadCommentRow(text=c.text, when=c.when) for c in lead.comments]
     row.contacts = [LeadContactRow(when=c.when, channel=c.channel, answered=c.answered) for c in lead.contacts]
+    row.reactivation_sent = lead.reactivation_sent
 
 def student_to_domain(row: StudentRow) -> Student:
     return Student(

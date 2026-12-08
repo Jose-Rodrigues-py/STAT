@@ -20,7 +20,7 @@ from stat_v2.domain.lead import Lead, LeadStatus
 from stat_v2.ports.lead_repository import LeadRepository
 from stat_v2.ports.student_repository import StudentRepository
 from stat_v2.services.convert import convert_lead_to_student
-from stat_v2.services.leads import follow_ups_due
+from stat_v2.services.leads import follow_ups_due, reactivate
 
 router = APIRouter(prefix="/leads", tags=["Leads"])
 
@@ -50,6 +50,12 @@ def list_leads(status_filter: LeadStatus | None = Query(None, alias="status"), a
     return [LeadOut.model_validate(lead) for lead in leads[:limit]]
 
 
+@router.get("/reactive", response_model = list[LeadOut])
+def get_leads_to_reactive(lost_since: date, repo: LeadRepository = Depends(get_lead_repo)):
+    """ retuns all leads lost since 'oldest' """       
+    return [LeadOut.model_validate(l) for l in reactivate(lost_since, repo)]
+
+
 @router.get("/follow-ups", response_model=list[LeadOut])
 def leads_to_follow_up(repo: LeadRepository = Depends(get_lead_repo)):
     """Leads that need to be followed up today."""
@@ -67,6 +73,13 @@ def change_lead(body: LeadChange, lead: Lead = Depends(get_lead_or_404), repo: L
     """Changes plain fields. Only the fields sent are changed; an explicit null clears one."""
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(lead, field, value)
+    return _save(lead, repo, session)
+
+
+@router.post("/{lead_id}/reopen", response_model = LeadOut)
+def reopen_lead(lead: Lead = Depends(get_lead_or_404), repo: LeadRepository = Depends(get_lead_repo), session: Session = Depends(get_session)):
+    """ sets lead status as REACTIVATED, to be called if reactivated lead answers """
+    lead.reopen()
     return _save(lead, repo, session)
 
 

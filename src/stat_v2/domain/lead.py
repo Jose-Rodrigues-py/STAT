@@ -6,6 +6,9 @@ from stat_v2.domain.contact import Contact, CommunicationChannel
 from stat_v2.domain.academy import Academy
 from stat_v2.domain.comment import Comment
 
+class InvalidTransition(ValueError):
+    pass
+
 class LeadStatus(Enum):
     NEW = "new"
     CONTACTED = "contacted"
@@ -18,6 +21,7 @@ class LeadStatus(Enum):
     CLOSED = "closed"
     CLOSING = "closing"
     INVALID = "invalid"
+    REACTIVATED = "reactivated"
 
 class AgeGroup(Enum):
     ADULTS = "adults"
@@ -47,6 +51,7 @@ class Lead:
     contacts: list[Contact] = field(default_factory=list)
     program: str | None = None
     academy: Academy | None = None
+    reactivation_sent: bool = False
 
     @property
     def first_contact(self) -> date | None:
@@ -60,6 +65,9 @@ class Lead:
         if self.status == LeadStatus.LOST:
             return False
         return True
+
+    def is_lost(self) -> bool:
+        return self.status == LeadStatus.LOST
 
     def set_next_contact(self, when: date) -> None: # might be useful long term (for automating things)
         self.next_contact = when
@@ -120,3 +128,13 @@ class Lead:
     def add_comment(self, text: str, when: date) -> None:
         if self.is_not_lost():
             self.comments.append(Comment(text, when))
+
+    def reopen(self) -> None:
+        if self.is_not_lost():
+            raise InvalidTransition(f"cannot reopen a lead in state {self.status}")
+        self.status = LeadStatus.REACTIVATED
+
+    def mark_reactivation_sent(self) -> None:
+        if not self.is_lost():
+            raise InvalidTransition(f"cannot reactivate a lead in state {self.status}")
+        self.reactivation_sent = True

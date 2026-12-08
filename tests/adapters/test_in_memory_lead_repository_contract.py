@@ -8,7 +8,7 @@ from stat_v2.domain.lead import Lead
 from stat_v2.domain.contact import Contact, CommunicationChannel
 from stat_v2.domain.comment import Comment
 
-from tests.helpers import make_full_lead
+from tests.helpers import make_full_lead, make_lead
 
 @pytest.fixture(params=["memory", "postgres"])
 def repo(request):
@@ -131,3 +131,10 @@ def test_update_adds_a_contact(repo):
     fetched = repo.get(saved.id)
     assert len(fetched.contacts) == 3
     assert fetched.contacts[-1] == new_contact
+
+
+def test_reactivation_sent_flag_round_trips(repo):
+    lead = repo.add(make_lead())
+    lead.mark_reactivation_sent()
+    repo.update(lead)
+    assert repo.get(lead.id).reactivation_sent == True

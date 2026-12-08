@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import Date, Enum as SqlEnum, ForeignKey, String, Text
+from sqlalchemy import Date, Enum as SqlEnum, ForeignKey, String, Text, Boolean, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from stat_v2.domain.academy import Academy
@@ -61,6 +61,7 @@ class LeadRow(Base):
     age_group: Mapped[AgeGroup | None] = mapped_column(enum_column(AgeGroup))
     origin: Mapped[Origin | None] = mapped_column(enum_column(Origin))
     program: Mapped[Program | None] = mapped_column(enum_column(Program))
+    reactivation_sent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default = false())
 
     comments: Mapped[list[LeadCommentRow]] = relationship(cascade="all, delete-orphan", order_by="LeadCommentRow.id")
     contacts: Mapped[list[LeadContactRow]] = relationship(cascade="all, delete-orphan", order_by="LeadContactRow.id")

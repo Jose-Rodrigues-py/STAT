@@ -7,6 +7,8 @@ from stat_v2.domain.comment import Comment
 from stat_v2.domain.program import Program
 from stat_v2.domain.student import Student, Payment, State
 from stat_v2.domain.academy import Academy
+from stat_v2.adapters.in_memory_lead_repository import InMemoryLeadRepository
+from stat_v2.services.leads import reactivate
 
 def make_full_lead(**overrides) -> Lead:
     values = dict(
@@ -72,3 +74,32 @@ def assert_every_field_is_set(entity) -> None:
             default = MISSING
         assert getattr(entity, f.name) != default, f"{f.name} was left at its default"
 
+class FakeSender:
+    def __init__(self) -> None:
+        self.sent: list[str] = []
+
+    def send(self, lead: Lead) -> None:
+        self.sent.append(lead.name)
+
+class FailingSender(FakeSender):
+    def __init__(self, fail_for: str) -> None:
+        super().__init__()
+        self.fail_for = fail_for
+
+    def send(self, lead: Lead) -> None:
+        if lead.name == self.fail_for:
+            raise RuntimeError("boom")
+        super().send(lead)
+
+SINCE = date(2025, 11, 11)
+
+def make_lead(name: str = "ana", status: LeadStatus = LeadStatus.LOST, contact_dates: tuple[date, ...] = (SINCE,), phone: str | None = "+351910000000") -> Lead:
+    contacts = [Contact(when=d, channel=CommunicationChannel.WHATSAPP, answered=False) for d in contact_dates]
+    extra = {"lost_reason": "other"} if status == LeadStatus.LOST else {}
+    return Lead(name=name, status=status, contacts=contacts, phone=phone, **extra)
+
+def candidates(*leads: Lead, since: date = SINCE) -> list[str]:
+    repo = InMemoryLeadRepository()
+    for lead in leads:
+        repo.add(lead)
+    return [lead.name for lead in reactivate(since, repo)]

@@ -1,8 +1,9 @@
 import pytest
 
 from datetime import date
-from stat_v2.domain.lead import Lead, LeadStatus, Comment, Origin
+from stat_v2.domain.lead import Lead, LeadStatus, Comment, Origin, InvalidTransition
 from stat_v2.domain.contact import CommunicationChannel
+from tests.services.leads import make_lead
 
 def test_logging_a_contact_marks_lead_as_contacted():
     lead = Lead(name="Ana")
@@ -108,4 +109,17 @@ def test_log_contact_won():
     lead.log_contact_attempt(date(2026, 11, 10), CommunicationChannel.PHONE, True, LeadStatus.CLOSED)
     assert lead.status == LeadStatus.CLOSED
 
-    
+def test_reopen_on_lost_lead():
+    lead = Lead(name = "Ana", status=LeadStatus.LOST)
+    lead.reopen()
+    assert lead.status == LeadStatus.REACTIVATED
+
+@pytest.mark.parametrize("status", [s for s in LeadStatus if s != LeadStatus.LOST])
+def test_reopen_fails_unless_lost(status):
+    with pytest.raises(InvalidTransition):
+        Lead(name="Ana", status=status).reopen()
+
+@pytest.mark.parametrize("status", [s for s in LeadStatus if s != LeadStatus.LOST])
+def test_mark_reactivation_sent_fails_unless_lost(status):
+    with pytest.raises(InvalidTransition):
+        make_lead(status=status).mark_reactivation_sent()
