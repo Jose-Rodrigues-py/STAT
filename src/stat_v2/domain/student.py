@@ -118,6 +118,6 @@ class Student:
         return False
 
     def renewal_due(self, when: date) -> bool:
-        if not self.is_active or self.payment_type != Payment.PIF:
-            raise ValueError
+        if not self.is_active or self.payment_type != Payment.PIF or self.plan_end is None:
+            return False
         return when <= self.plan_end and self.plan_end <= when + relativedelta(months=1)

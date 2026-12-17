@@ -3,7 +3,7 @@ import pytest
 from datetime import date
 from stat_v2.domain.lead import Lead, LeadStatus, Comment, Origin, InvalidTransition
 from stat_v2.domain.contact import CommunicationChannel
-from tests.services.leads import make_lead
+from tests.helpers import make_lead
 
 def test_logging_a_contact_marks_lead_as_contacted():
     lead = Lead(name="Ana")

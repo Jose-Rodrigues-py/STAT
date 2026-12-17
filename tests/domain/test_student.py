@@ -5,6 +5,15 @@ from stat_v2.domain.student import Student, State, Payment
 from stat_v2.domain.program import Program
 from stat_v2.domain.contact import CommunicationChannel, Contact
 
+
+TODAY = date(2026, 12, 17)
+
+def make_renewal_student(**overrides) -> Student:
+    values = dict(name="Ana", payment_type=Payment.PIF, start_date=date(2026, 1, 1), plan_end=date(2027, 1, 1))
+    values.update(overrides)
+    return Student(**values)
+
+
 def test_age():
     student = Student(name="Ana", date_of_birth=date(2002, 10, 12))
     assert 23 == student.age(date(2026, 10, 11))
@@ -55,11 +64,6 @@ def test_welcoming_month():
     student = Student(name="Ana", start_date=date(2026, 10, 10)) 
     assert True == student.welcoming_followup(date(2026, 11, 10))
 
-def test_annual_renewal_raises():
-    student = Student(name="Ana", start_date=date(2026, 10, 10), end_date=date(2026, 12, 10), payment_type=Payment.PIF) 
-    with pytest.raises(ValueError):
-        student.renewal_due(date(2027, 9, 25))
-
 def test_renewal_due():
     student = Student(name="Ana", start_date=date(2026, 10, 10), payment_type=Payment.PIF, plan_end=date(2027, 10, 10)) 
     assert False == student.renewal_due(date(2027, 8, 11))
@@ -69,11 +73,28 @@ def test_multi_year_renewal_due():
     student = Student(name="Ana", start_date=date(2023, 10, 10), payment_type=Payment.PIF, plan_end=date(2026, 12, 15))
     assert True == student.renewal_due(date(2026, 11, 29))
 
-def test_renewal_due_monthly():
-    student = Student(name="Ana", start_date=date(2026, 10, 10), payment_type=Payment.MONTHLY, plan_end=date(2027, 11, 10)) 
-    with pytest.raises(ValueError):
-            student.renewal_due(date(2027, 9, 25))
-
 def test_followup_one_month_feb():
     student = Student(name="Ana", start_date=date(2025, 1, 31))
     assert True == student.welcoming_followup(date(2025, 2, 28))
+
+
+@pytest.mark.parametrize("plan_end, expected", [
+    (date(2026, 12, 16), False),  # yesterday
+    (date(2026, 12, 17), True),   # today
+    (date(2027, 1, 17), True),    # exactly one month ahead
+    (date(2027, 1, 18), False),   # one day past the window
+])
+def test_renewal_window(plan_end, expected):
+    student = make_renewal_student(plan_end=plan_end)
+    assert student.renewal_due(TODAY) is expected
+
+@pytest.mark.parametrize("overrides", [
+    {"payment_type": Payment.MONTHLY},
+    {"payment_type": Payment.OTHER},
+    {"end_date": date(2026, 8, 8)},   # no longer active
+    {"start_date": None},             # never started
+    {"plan_end": None},
+])
+def test_renewal_not_due(overrides):
+    student = make_renewal_student(**overrides)
+    assert student.renewal_due(TODAY) is False

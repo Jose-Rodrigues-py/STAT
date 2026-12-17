@@ -19,6 +19,6 @@ def send_reactivations(lost_since: date, repo: LeadRepository, sender) -> list[L
         except Exception:
             continue      
         lead.mark_reactivation_sent()
-        repo.save(lead)
+        repo.update(lead)
         sent.append(lead)
     return sent
