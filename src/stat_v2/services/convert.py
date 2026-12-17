@@ -18,20 +18,19 @@ def convert_lead_to_student(
         return None
 
     lead.won() 
-    plan_length = relativedelta(years=1) if payment == Payment.PIF else relativedelta(months=1)
-    saved = repo_students.add(
-        Student(
+
+    to_add = Student(
             name=lead.name,
             date_of_birth=date_of_birth,
             phone=lead.phone,
             state=State.VERY_GOOD,
             start_date=when,
-            plan_end=when + plan_length,
             academy=lead.academy,
             program=program,
             comments=list(lead.comments),
             payment_type=payment,
-        )
     )
+    to_add.set_plan_end()
+    saved = repo_students.add(to_add)
     repo_leads.update(lead)
     return saved

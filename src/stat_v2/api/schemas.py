@@ -62,6 +62,8 @@ class ConvertRequest(BaseModel):
     date_of_birth: date
     payment: Payment
     program: Program
+    academy: Academy | None = None
+    phone: str | None = None
     start_date: date | None = None
 
 
@@ -88,9 +90,23 @@ class StudentCreate(BaseModel):
     phone: str
     date_of_birth: date
     start_date: date
+    plan_end: date
     academy: Academy
     payment_type: Payment
     amount_due_cents: int
+
+
+class StudentChange(BaseModel):
+    """ fields that may change in student """
+    phone: str 
+    teacher: str | None = None
+    academy: Academy 
+    program: Program | None = None
+    next_contact: date | None = None
+    pin: str | None = None
+    payment_type: Payment
+    end_date: date | None = None
+    state: State | None = None
 
 
 class StudentContactCreate(BaseModel):

@@ -33,6 +33,7 @@ Regras:
 - Mensagem curta (2 a 4 frases), calorosa e natural.
 - Usa apenas os factos fornecidos. Não inventes aulas, preços, descontos, datas, nomes de instrutores nem promessas.
 - No máximo 1 emoji. Sem hashtags.
+- Se houverem comentários, deves referi-los, apenas se fizer sentido relativamente ao tipo de contacto.
 - Se a idade for inferior a 18 anos, escreve ao encarregado de educação a falar da criança.
 - Termina com "Equipa" e o nome da academia.
 - Responde só com o texto da mensagem, sem explicações e sem aspas.
@@ -47,6 +48,9 @@ def describe_person(person: Lead | Student, reason: MessageReason, today: date) 
         f"Tipo de mensagem: {reason.value}",
         f"Nome: {person.name.split()[0]}",
     ]
+    if reason == MessageReason.REACTIVATION:
+        if person.lost_reason:
+            lines.append(f"Razão desistência: {person.lost_reason}")
     if isinstance(person, Student):
         if person.date_of_birth:
             lines.append(f"Idade: {person.age(today)}")

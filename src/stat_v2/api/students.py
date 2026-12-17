@@ -8,6 +8,7 @@ from stat_v2.api.schemas import (
     CommentCreate,
     StudentContactCreate,
     StudentCreate,
+    StudentChange,
     StudentOut,
     DraftOut
 )
@@ -42,7 +43,10 @@ def _save(student: Student, repo: StudentRepository, session: Session) -> Studen
 @router.post("", response_model=StudentOut, status_code=status.HTTP_201_CREATED)
 def add_student(body: StudentCreate, repo: StudentRepository = Depends(get_student_repo), session: Session = Depends(get_session)):
     """Adds a student."""
-    saved = repo.add(Student(**body.model_dump()))
+    to_add = Student(**body.model_dump())
+    if body.plan_end is None:
+        to_add.set_plan_end()
+    saved = repo.add(to_add)
     session.commit()
     return StudentOut.model_validate(saved)
 
@@ -82,6 +86,14 @@ def students_with_state(state: State, repo: StudentRepository = Depends(get_stud
     return _many(by_state(repo, state))
 
 
+@router.patch("/{student_id}", response_model=StudentOut)
+def change_Student(body: StudentChange, student: Student = Depends(get_student_or_404), repo: StudentRepository = Depends(get_student_repo), session: Session = Depends(get_session)):
+    """Changes plain fields. Only the fields sent are changed; an explicit null clears one."""
+    for field, value in body.model_dump(exclude_unset=True).items():
+        setattr(student, field, value)
+    return _save(student, repo, session)
+
+
 @router.get("/{student_id}", response_model=StudentOut)
 def get_student(student: Student = Depends(get_student_or_404)):
     return StudentOut.model_validate(student)
@@ -104,6 +116,21 @@ def add_comment(
     student.add_comment(body.text, body.when or date.today())
     return _save(student, repo, session)
 
+
+@router.post("/{student_id}/charge-fee", response_model=StudentOut)
+def charge(amount: int, student: Student = Depends(get_student_or_404),
+    repo: StudentRepository = Depends(get_student_repo), session: Session = Depends(get_session)
+    ):
+    student.charge(amount)
+    return _save(student, repo, session)
+
+
+@router.post("/{student_id}/register-payment", response_model=StudentOut)
+def register_payment(amount: int, student: Student = Depends(get_student_or_404),
+    repo: StudentRepository = Depends(get_student_repo), session: Session = Depends(get_session)
+    ):
+    student.register_payment(amount)
+    return _save(student, repo, session)
 
 ## AI
 

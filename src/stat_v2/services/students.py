@@ -15,7 +15,7 @@ def by_birthday_today(repo: StudentRepository, when: date) -> list[Student]:
     return [student for student in repo.list_all() if student.is_birthday(day = when)]
 
 def by_renewals(repo: StudentRepository, when: date) -> list[Student]:
-    return [student for student in repo.list_all() if student.renewal_due(when= when)]
+    return [student for student in repo.list_all() if student.plan_end and student.renewal_due(when= when)]
 
 def by_follow_up(repo: StudentRepository, when: date) -> list[Student]:
     return [student for student in repo.list_all() if student.needs_followup(when = when)]

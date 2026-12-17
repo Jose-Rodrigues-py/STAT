@@ -55,7 +55,7 @@ def list_leads(status_filter: LeadStatus | None = Query(None, alias="status"), a
 
 @router.get("/reactive", response_model = list[LeadOut])
 def get_leads_to_reactive(lost_since: date, repo: LeadRepository = Depends(get_lead_repo)):
-    """ retuns all leads lost since 'oldest' """       
+    """ retuns all leads lost since 'lost_since' """       
     return [LeadOut.model_validate(l) for l in reactivate(lost_since, repo)]
 
 
