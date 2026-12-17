@@ -3,16 +3,18 @@ from datetime import date
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from stat_v2.api.get_repos import get_student_or_404, get_student_repo
+from stat_v2.api.get_repos import get_student_or_404, get_student_repo, get_message_writer
 from stat_v2.api.schemas import (
     CommentCreate,
     StudentContactCreate,
     StudentCreate,
     StudentOut,
+    DraftOut
 )
 from stat_v2.db.session import get_session
 from stat_v2.domain.student import Payment, State, Student
 from stat_v2.ports.student_repository import StudentRepository
+from stat_v2.ports.message_writer import MessageWriter
 from stat_v2.services.students import (
     by_birthday_today,
     by_follow_up,
@@ -22,6 +24,7 @@ from stat_v2.services.students import (
     by_welcoming_follow_up,
     owing_money,
 )
+from stat_v2.services.messages import MessageReason, draft_message
 
 router = APIRouter(prefix="/students", tags=["Students"])
 
@@ -100,3 +103,10 @@ def add_comment(
 ):
     student.add_comment(body.text, body.when or date.today())
     return _save(student, repo, session)
+
+
+## AI
+
+@router.post("/{student_id}/draft", response_model=DraftOut)
+def draft_for_student(reason: MessageReason, student: Student = Depends(get_student_or_404), writer: MessageWriter = Depends(get_message_writer)):
+    return DraftOut(text=draft_message(writer, student, reason, date.today()))

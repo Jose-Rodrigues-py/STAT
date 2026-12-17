@@ -118,3 +118,7 @@ class StudentOut(BaseModel):
     next_contact: date | None = None
     contacts: list[ContactOut]
     comments: list[CommentOut]
+
+
+class DraftOut(BaseModel):
+    text: str

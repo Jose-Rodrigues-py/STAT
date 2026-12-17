@@ -8,6 +8,8 @@ from stat_v2.domain.lead import Lead
 from stat_v2.domain.student import Student
 from stat_v2.ports.lead_repository import LeadRepository
 from stat_v2.ports.student_repository import StudentRepository
+from stat_v2.ports.message_writer import MessageWriter
+from stat_v2.adapters.ollama_message_writer import OllamaMessageWriter
 
 def get_lead_repo(session: Session = Depends(get_session)) -> LeadRepository:
     return PostgresLeadRepository(session)
@@ -26,3 +28,6 @@ def get_student_or_404(student_id: int, repo: StudentRepository = Depends(get_st
     if student is None:
         raise HTTPException(status_code=404, detail="Student not found")
     return student
+
+def get_message_writer() -> MessageWriter:
+    return OllamaMessageWriter()
