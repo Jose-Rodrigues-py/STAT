@@ -137,13 +137,15 @@ def convert_lead(lead_id: int, body: ConvertRequest, repo_lead: LeadRepository =
 ):
     """Turns a lead into a student. Both writes share one transaction."""
     student = convert_lead_to_student(
-        repo_lead,
-        repo_student,
-        lead_id,
-        when=body.start_date or date.today(),
-        date_of_birth=body.date_of_birth,
-        payment=body.payment,
-        program=body.program,
+        repo_leads = repo_lead,
+        repo_students = repo_student,
+        lead_id = lead_id,
+        when = body.start_date or date.today(),
+        date_of_birth = body.date_of_birth,
+        payment = body.payment,
+        program = body.program,
+        academy = body.academy, 
+        phone = body.phone
     )
     if student is None:
         raise HTTPException(status_code=404, detail="Lead not found")

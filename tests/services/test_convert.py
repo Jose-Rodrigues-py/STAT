@@ -5,7 +5,7 @@ import pytest
 from stat_v2.adapters.in_memory_lead_repository import InMemoryLeadRepository
 from stat_v2.adapters.in_memory_student_repository import InMemoryStudentRepository
 from stat_v2.domain.lead import Lead, LeadStatus
-from stat_v2.domain.student import Payment, Program, State, Student
+from stat_v2.domain.student import Payment, Program, State, Student, Academy
 from stat_v2.services.convert import convert_lead_to_student
 
 
@@ -21,6 +21,7 @@ def test_convert_lead_puts_in_student_repo():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.PIF,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     student = students_repo.get(1)
     assert student.date_of_birth == date(2002, 10, 1)
@@ -99,6 +100,7 @@ def test_convert_twice_raises():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.PIF,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     assert len(students_repo.list_all()) == 1
     with pytest.raises(ValueError):
@@ -127,6 +129,7 @@ def test_pif_plan_end():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.PIF,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     student = students_repo.get(1)
     assert student.plan_end == date(2026, 12, 1) + relativedelta(years=1)
@@ -145,6 +148,7 @@ def test_monthly_plan_end():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.MONTHLY,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     student = students_repo.get(1)
     assert student.plan_end == date(2026, 12, 1) + relativedelta(months=1)
@@ -163,6 +167,7 @@ def test_comments_copied_independently():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.PIF,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     student = students_repo.get(1)
     assert student.comments == ["First note"]
@@ -183,6 +188,7 @@ def test_lead_marked_closed_after_conversion():
         date_of_birth=date(2002, 10, 1),
         payment=Payment.PIF,
         program=Program.ADULTS,
+        academy=Academy.CO
     )
     assert leads_repo.get(1).status == LeadStatus.CLOSED
 

@@ -122,8 +122,11 @@ class Lead:
         self.lost_reason = reason
 
     def won(self) -> None:
-        if self.is_not_lost() and not self.status == LeadStatus.CLOSED:
-            self.status = LeadStatus.CLOSED
+        if self.is_lost():
+            raise InvalidTransition("cannot close a lost lead")
+        if self.status == LeadStatus.CLOSED:
+            raise InvalidTransition("cannot close a lead that's already closed")
+        self.status = LeadStatus.CLOSED
 
     def add_comment(self, text: str, when: date) -> None:
         if self.is_not_lost():
