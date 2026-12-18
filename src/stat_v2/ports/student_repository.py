@@ -14,3 +14,7 @@ class StudentRepository(ABC):
     @abstractmethod
     def list_all(self) -> list[Student]:
         """Return every student."""
+
+    @abstractmethod
+    def update(self, student: Student) -> None:
+        """ Update info about one student """
