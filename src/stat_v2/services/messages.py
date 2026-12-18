@@ -38,6 +38,8 @@ Regras:
 - Termina com "Equipa" e o nome da academia.
 - Responde só com o texto da mensagem, sem explicações e sem aspas.
 
+Exemplos: 
+- Bom dia, Ana! O aniversário do João é já daqui a um mês! Torne o dia do seu filho especial ao celebrar na nossa academia. Cumprimentos, Equipa Campo DE Ourique".
 """
 
 #TODO: Exemplos de mensagens reais da equipa:

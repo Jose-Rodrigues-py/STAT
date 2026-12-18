@@ -24,6 +24,8 @@ from stat_v2.services.students import (
     by_state,
     by_welcoming_follow_up,
     owing_money,
+    get_all_students, 
+    children_birthday
 )
 from stat_v2.services.messages import MessageReason, draft_message
 
@@ -51,9 +53,20 @@ def add_student(body: StudentCreate, repo: StudentRepository = Depends(get_stude
     return StudentOut.model_validate(saved)
 
 
+@router.get("", response_model = list[StudentOut])
+def get_all(repo: StudentRepository = Depends(get_student_repo)):
+    """ for testing the endpoints """
+    return _many(get_all_students(repo))
+
+
 @router.get("/birthdays", response_model=list[StudentOut])
 def students_with_birthday_today(repo: StudentRepository = Depends(get_student_repo)):
     return _many(by_birthday_today(repo, date.today()))
+
+
+@router.get("/children_bday", response_model=list[StudentOut])
+def get_children_birthdays(repo: StudentRepository = Depends(get_student_repo)):
+    return _many(children_birthday(repo, date.today()))
 
 
 @router.get("/renewals", response_model=list[StudentOut])
