@@ -14,6 +14,7 @@ from stat_v2.api.schemas import (
 )
 from stat_v2.db.session import get_session
 from stat_v2.domain.student import Payment, State, Student
+from stat_v2.domain.draft import Reason
 from stat_v2.ports.student_repository import StudentRepository
 from stat_v2.ports.message_writer import MessageWriter
 from stat_v2.services.students import (
@@ -27,7 +28,7 @@ from stat_v2.services.students import (
     get_all_students, 
     children_birthday
 )
-from stat_v2.services.messages import MessageReason, draft_message
+from stat_v2.services.messages import draft_message
 
 router = APIRouter(prefix="/students", tags=["Students"])
 
@@ -148,5 +149,5 @@ def register_payment(amount: int, student: Student = Depends(get_student_or_404)
 ## AI
 
 @router.post("/{student_id}/draft", response_model=DraftOut)
-def draft_for_student(reason: MessageReason, student: Student = Depends(get_student_or_404), writer: MessageWriter = Depends(get_message_writer)):
+def draft_for_student(reason: Reason, student: Student = Depends(get_student_or_404), writer: MessageWriter = Depends(get_message_writer)):
     return DraftOut(text=draft_message(writer, student, reason, date.today()))

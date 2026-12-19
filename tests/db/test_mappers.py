@@ -1,12 +1,15 @@
 from dataclasses import replace
 from datetime import date
 
-from stat_v2.db.models import LeadRow, StudentRow
+from stat_v2.db.models import LeadRow, StudentRow, DraftRow
 from stat_v2.domain.contact import Contact, CommunicationChannel
 from stat_v2.domain.comment import Comment
+from stat_v2.domain.draft import DraftStatus, Reason
 
 from tests.helpers import make_full_student, make_full_lead, make_lead
-from stat_v2.db.mappers import lead_to_domain, student_to_domain, apply_lead_to_row, apply_student_to_row
+from stat_v2.db.mappers import lead_to_domain, student_to_domain, apply_lead_to_row, apply_student_to_row, apply_draft_to_row, draft_to_domain
+
+from tests.helpers import make_draft, make_full_draft
 
 
 def test_lead_round_trip():
@@ -82,3 +85,41 @@ def test_student_empty_lists_stay_empty_lists():
     restored = student_to_domain(row)
     assert restored.contacts == []
     assert restored.comments == []
+
+def test_draft_round_trip_for_a_student():
+    draft = make_full_draft()
+    row = DraftRow()
+    apply_draft_to_row(draft, row)
+    assert draft_to_domain(row) == draft
+
+
+def test_draft_round_trip_for_a_lead():
+    draft = make_full_draft(student_id=None, lead_id=4, reason=Reason.REACTIVATION)
+    row = DraftRow()
+    apply_draft_to_row(draft, row)
+    assert draft_to_domain(row) == draft
+
+
+def test_unsent_draft_keeps_sent_at_empty():
+    draft = make_draft()
+    row = DraftRow()
+    apply_draft_to_row(draft, row)
+    assert row.sent_at is None
+    assert draft_to_domain(row).sent_at is None
+
+
+def test_draft_id_is_carried_over():
+    draft = make_full_draft()
+    row = DraftRow()
+    apply_draft_to_row(draft, row)
+    row.id = 7
+    assert draft_to_domain(row) == replace(draft, id=7)
+
+
+def test_draft_status_and_reason_survive_the_mapper():
+    draft = make_draft(status=DraftStatus.REVISED, reason=Reason.WELCOME)
+    row = DraftRow()
+    apply_draft_to_row(draft, row)
+    restored = draft_to_domain(row)
+    assert restored.status == DraftStatus.REVISED
+    assert restored.reason == Reason.WELCOME

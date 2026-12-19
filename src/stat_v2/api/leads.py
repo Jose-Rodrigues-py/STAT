@@ -18,12 +18,13 @@ from stat_v2.api.schemas import (
 from stat_v2.db.session import get_session
 from stat_v2.domain.academy import Academy
 from stat_v2.domain.lead import Lead, LeadStatus
+from stat_v2.domain.draft import Reason
 from stat_v2.ports.lead_repository import LeadRepository
 from stat_v2.ports.student_repository import StudentRepository
 from stat_v2.ports.message_writer import MessageWriter
 from stat_v2.services.convert import convert_lead_to_student
 from stat_v2.services.leads import follow_ups_due, reactivate
-from stat_v2.services.messages import draft_message, MessageReason
+from stat_v2.services.messages import draft_message
 
 router = APIRouter(prefix="/leads", tags=["Leads"])
 
@@ -155,5 +156,5 @@ def convert_lead(lead_id: int, body: ConvertRequest, repo_lead: LeadRepository =
 ## AI
 
 @router.post("/{lead_id}/draft", response_model=DraftOut)
-def draft_for_lead(reason: MessageReason, lead: Lead = Depends(get_lead_or_404), writer: MessageWriter = Depends(get_message_writer)):
+def draft_for_lead(reason: Reason, lead: Lead = Depends(get_lead_or_404), writer: MessageWriter = Depends(get_message_writer)):
     return DraftOut(text=draft_message(writer, lead, reason, date.today()))

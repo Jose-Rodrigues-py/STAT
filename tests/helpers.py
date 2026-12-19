@@ -7,6 +7,7 @@ from stat_v2.domain.comment import Comment
 from stat_v2.domain.program import Program
 from stat_v2.domain.student import Student, Payment, State
 from stat_v2.domain.academy import Academy
+from stat_v2.domain.draft import Draft, DraftStatus, Reason
 from stat_v2.adapters.in_memory_lead_repository import InMemoryLeadRepository
 from stat_v2.services.leads import reactivate
 
@@ -103,3 +104,28 @@ def candidates(*leads: Lead, since: date = SINCE) -> list[str]:
     for lead in leads:
         repo.add(lead)
     return [lead.name for lead in reactivate(since, repo)]
+
+
+def make_draft(**overrides) -> Draft:
+    values = dict(
+        to_send=date(2026, 12, 17),
+        created_at=date(2026, 12, 16),
+        reason=Reason.BIRTHDAY,
+        text="Parabéns!",
+        student_id=1,
+    )
+    values.update(overrides)
+    return Draft(**values)
+
+def make_full_draft(**overrides) -> Draft:
+    values = dict(
+        to_send=date(2026, 12, 17),
+        created_at=date(2026, 12, 10),
+        reason=Reason.RENEWAL,
+        text="Olá Ana, o teu plano está perto de terminar.",
+        status=DraftStatus.SENT,
+        sent_at=date(2026, 12, 17),
+        student_id=1,
+    )
+    values.update(overrides)
+    return Draft(**values)

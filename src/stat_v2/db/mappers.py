@@ -6,11 +6,12 @@ db -> domain -> apply behaviour -> db row -> update db
 
 """
 
-from stat_v2.db.models import LeadRow, LeadCommentRow, LeadContactRow, StudentRow, StudentCommentRow, StudentContactRow
+from stat_v2.db.models import LeadRow, LeadCommentRow, LeadContactRow, StudentRow, StudentCommentRow, StudentContactRow, DraftRow
 from stat_v2.domain.contact import Contact
 from stat_v2.domain.lead import Lead
 from stat_v2.domain.comment import Comment
 from stat_v2.domain.student import Student
+from stat_v2.domain.draft import Draft
 
 def lead_to_domain(row: LeadRow) -> Lead:
     return Lead(
@@ -81,3 +82,27 @@ def apply_student_to_row(student: Student, row: StudentRow) -> None:
     row.next_contact = student.next_contact
     row.comments = [StudentCommentRow(text=c.text, when=c.when) for c in student.comments]
     row.contacts = [StudentContactRow(when=c.when, channel=c.channel, answered=c.answered) for c in student.contacts]
+
+
+def draft_to_domain(row: DraftRow):
+    return Draft(
+        to_send = row.to_send,
+        created_at = row.created_at,
+        reason = row.reason,
+        text = row.text,
+        status = row.status,
+        id = row.id,
+        student_id = row.student_id,
+        lead_id = row.lead_id,
+        sent_at = row.sent_at,
+    )
+
+def apply_draft_to_row(draft: Draft, row: DraftRow):
+    row.student_id = draft.student_id
+    row.lead_id = draft.lead_id
+    row.to_send = draft.to_send
+    row.created_at = draft.created_at
+    row.status = draft.status
+    row.reason = draft.reason
+    row.text = draft.text
+    row.sent_at = draft.sent_at
