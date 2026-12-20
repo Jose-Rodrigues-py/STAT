@@ -7,6 +7,7 @@ from stat_v2.domain.contact import CommunicationChannel
 from stat_v2.domain.lead import AgeGroup, LeadStatus, Origin
 from stat_v2.domain.program import Program
 from stat_v2.domain.student import Payment, State
+from stat_v2.domain.draft import DraftStatus, Reason
 
 class ContactOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -135,6 +136,17 @@ class StudentOut(BaseModel):
     contacts: list[ContactOut]
     comments: list[CommentOut]
 
+class DraftChange(BaseModel):
+    text: str
 
 class DraftOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
     text: str
+    student_id: int | None = None
+    lead_id: int | None = None
+    reason: Reason
+    status: DraftStatus
+    to_send: date
+    created_at: date
+    sent_at: date | None = None

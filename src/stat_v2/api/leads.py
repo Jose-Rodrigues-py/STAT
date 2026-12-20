@@ -152,9 +152,3 @@ def convert_lead(lead_id: int, body: ConvertRequest, repo_lead: LeadRepository =
         raise HTTPException(status_code=404, detail="Lead not found")
     session.commit()
     return StudentOut.model_validate(student)
-
-## AI
-
-@router.post("/{lead_id}/draft", response_model=DraftOut)
-def draft_for_lead(reason: Reason, lead: Lead = Depends(get_lead_or_404), writer: MessageWriter = Depends(get_message_writer)):
-    return DraftOut(text=draft_message(writer, lead, reason, date.today()))

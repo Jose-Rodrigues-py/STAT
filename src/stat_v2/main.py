@@ -4,11 +4,13 @@ from pydantic import ValidationError
 
 from stat_v2.api.leads import router as leads_router
 from stat_v2.api.students import router as students_router
+from stat_v2.api.drafts import router as drafts_router
 from stat_v2.ports.message_writer import ModelUnavailable
 
 app = FastAPI(title="STAT")
 app.include_router(leads_router)
 app.include_router(students_router)
+app.include_router(drafts_router)
 
 
 @app.exception_handler(ValueError)
