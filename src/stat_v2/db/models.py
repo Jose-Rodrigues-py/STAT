@@ -110,5 +110,5 @@ class DraftRow(Base):
     created_at: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)
     status: Mapped[DraftStatus] = mapped_column(enum_column(DraftStatus), nullable=False, default=DraftStatus.DRAFT)
     reason: Mapped[Reason] = mapped_column(enum_column(Reason), nullable=False)
-    text: Mapped[str | None] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[date | None] = mapped_column(Date)

@@ -180,3 +180,18 @@ def test_sending_a_late_draft_removes_it_from_late():
     assert draft.pending(TODAY)
     draft.mark_sent(TODAY)
     assert not draft.pending(TODAY)
+
+# --- change text
+
+@pytest.mark.parametrize("status", [DraftStatus.SENT, DraftStatus.DISMISSED])
+def test_closed_draft_raises(status):
+    draft = make_draft(status = status)
+    with pytest.raises(ValueError):
+        draft.change_text(new_text = "olá")
+
+@pytest.mark.parametrize("status", [DraftStatus.REVISED, DraftStatus.DRAFT])
+def test_change_text_works(status):
+    draft = make_draft(status = status)
+    draft.change_text(new_text="olá.")
+    assert draft.text == "olá."
+    assert draft.status == DraftStatus.REVISED

@@ -15,7 +15,7 @@ class PostgresDraftRepository(DraftRepository):
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def _translate_integrity_error(self, exc: IntegrityError) -> NoReturn:
+    def translate_integrity_error(self, exc: IntegrityError) -> NoReturn:
         constraint_name = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
 
         if constraint_name in self.DUPLICATE_CONSTRAINTS:
@@ -32,7 +32,7 @@ class PostgresDraftRepository(DraftRepository):
                 self._session.add(row)
                 self._session.flush()
         except IntegrityError as exc:
-            self._translate_integrity_error(exc)
+            self.translate_integrity_error(exc)
 
         self._session.refresh(row)
         return draft_to_domain(row)
@@ -64,6 +64,6 @@ class PostgresDraftRepository(DraftRepository):
                 apply_draft_to_row(draft, row)
                 self._session.flush()
         except IntegrityError as exc:
-            self._translate_integrity_error(exc)
+            self.translate_integrity_error(exc)
 
         self._session.refresh(row)

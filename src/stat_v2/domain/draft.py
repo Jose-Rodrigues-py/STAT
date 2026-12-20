@@ -18,6 +18,7 @@ class Reason(Enum):
     RENEWAL = "renewal"
     REACTIVATION = "reactivation"
     OWING = "owing"
+    IN_RISK = "in_risk"
 
 
 @dataclass
@@ -67,3 +68,10 @@ class Draft:
 
     def pending(self, when: date) -> bool:
         return self.is_open() and self.to_send < when
+
+    def change_text(self, new_text: str) -> None:
+        if self.status == DraftStatus.SENT or self.status == DraftStatus.DISMISSED:
+            raise ValueError("cannot edit draft that's already been sent or dismissed")
+        self.text = new_text
+        self.status = DraftStatus.REVISED
+    

@@ -14,7 +14,13 @@ REASON_GUIDE = {
     Reason.WELCOME: "Dá as boas-vindas e mostra disponibilidade para ajudar nas primeiras semanas.",
     Reason.RENEWAL: "Lembra, de forma simpática, que o plano está perto de terminar e que podem tratar da renovação.",
     Reason.REACTIVATION: "Convida a pessoa a voltar, sem pressão e sem prometer descontos.",
-    Reason.OWING: "Informa educadamente que que a data de pagamento da mensalidade já passou."
+    Reason.OWING: "Informa educadamente que que a data de pagamento da mensalidade já passou.",
+    Reason.IN_RISK: ("O aluno tem faltado às aulas e poderá estar a perder a motivação. "
+                    "Retoma o contacto de forma próxima e genuína, pergunta se está tudo bem "
+                    "e se existe alguma coisa em que a equipa possa ajudar. "
+                    "Mostra disponibilidade para o receber novamente, sem pressionar "
+                    "ou fazer comentários que possam gerar sentimentos de culpa."
+    )
 }
 
 SYSTEM_PROMPT = """És quem escreve mensagens de WhatsApp em nome da equipa de uma academia de artes marciais e fitness.
