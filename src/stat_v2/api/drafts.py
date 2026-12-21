@@ -11,7 +11,7 @@ from stat_v2.ports.student_repository import StudentRepository
 from stat_v2.ports.lead_repository import LeadRepository
 from stat_v2.ports.draft_repository import DraftRepository
 from stat_v2.ports.message_writer import MessageWriter, ModelUnavailable
-from stat_v2.services.final_draft_gen import generate_all_drafts
+from stat_v2.services.final_draft_gen import generate_all_drafts, create_for_reactivation
 from stat_v2.domain.draft import Reason, Draft, DraftStatus
 from stat_v2.services.drafts import (
     due_today,
@@ -47,21 +47,38 @@ def list_drafts(reason: Reason | None = None, status: DraftStatus | None = None,
 
 @router.post("/generate", response_model=list[DraftOut])
 def generate_drafts(
-    lost_since: date, to_send: date,
+    to_send: date,
     writer: MessageWriter = Depends(get_message_writer), student_repo: StudentRepository = Depends(get_student_repo),
     lead_repo: LeadRepository = Depends(get_lead_repo), draft_repo: DraftRepository = Depends(get_draft_repo),
     session: Session = Depends(get_session),
 ):
-    if lost_since > date.today():
-        raise HTTPException(status_code=422, detail="lost_since cannot be in the future")
     try:
-        drafts = generate_all_drafts(writer=writer, student_repo=student_repo, lead_repo=lead_repo, draft_repo=draft_repo, lost_since=lost_since,when=to_send)
+        drafts = generate_all_drafts(writer=writer, student_repo=student_repo, lead_repo=lead_repo, draft_repo=draft_repo, when=to_send)
     except ModelUnavailable:
         session.commit()
         raise
 
     session.commit()
     return _many(drafts)
+
+@router.post("/generate/reactivation", response_model=list[DraftOut])
+def generate_drafts_for_reactivation(
+        lost_since: date, to_send: date,
+        writer: MessageWriter = Depends(get_message_writer), student_repo: StudentRepository = Depends(get_student_repo),
+        lead_repo: LeadRepository = Depends(get_lead_repo), draft_repo: DraftRepository = Depends(get_draft_repo),
+        session: Session = Depends(get_session),
+    ):
+    if lost_since > date.today():
+        raise HTTPException(status_code=422, detail="lost_since cannot be in the future")
+    try:
+        drafts = create_for_reactivation(writer=writer, lead_repo=lead_repo, draft_repo=draft_repo, lost_since=lost_since,when=to_send)
+    except ModelUnavailable:
+        session.commit()
+        raise
+
+    session.commit()
+    return _many(drafts)
+
 
 @router.get("/due", response_model = list[DraftOut])
 def drafts_due_today(repo: DraftRepository = Depends(get_draft_repo)):

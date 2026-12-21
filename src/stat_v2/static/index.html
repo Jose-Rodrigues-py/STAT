@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #cfcfcf;
+    --panel: #e9e9e9;
+    --plate: #d6d6d6;
+    --field: #f7f7f7;
+    --ink: #0f0f0f;
+    --muted: #555555;
+    --rule: #8a8a8a;
+    --band: #0f0f0f;
+    --band-ink: #f4f4f4;
+    --stripe-a: #0f0f0f;
+    --stripe-b: #8a8a8a;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1b1b;
+      --panel: #262626;
+      --plate: #323232;
+      --field: #1b1b1b;
+      --ink: #f0f0f0;
+      --muted: #b0b0b0;
+      --rule: #6a6a6a;
+      --band: #000000;
+      --band-ink: #f0f0f0;
+      --stripe-a: #000000;
+      --stripe-b: #6a6a6a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--serif); font-variant-numeric: lining-nums;
+  }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+
+  /* header band */
+  .band { background: var(--band); color: var(--band-ink); }
+  .band .inner {
+    max-width: 64rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 1.25rem;
+    display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap;
+  }
+  h1 { margin: 0; font-weight: 900; font-size: clamp(4.5rem, 16vw, 9rem); line-height: .82; letter-spacing: -.035em; }
+  .band .date { font-style: italic; font-size: 1.2rem; margin: 0; padding-bottom: .4rem; }
+  .stripes { height: 14px; background: repeating-linear-gradient(-45deg, var(--stripe-a) 0 10px, var(--stripe-b) 10px 20px); }
+
+  /* buttons and fields */
+  .btn {
+    font: 700 .95rem var(--serif); padding: .55rem 1.1rem; border: 2px solid var(--ink); border-radius: 0;
+    background: var(--panel); color: var(--ink); cursor: pointer; transition: background-color .12s, color .12s;
+  }
+  .btn:hover:not(:disabled) { background: var(--ink); color: var(--panel); }
+  .btn.primary { background: var(--ink); color: var(--panel); }
+  .btn.primary:hover:not(:disabled) { background: var(--panel); color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .text-btn {
+    font: 700 .95rem var(--serif); background: none; border: 0; padding: .55rem .2rem;
+    color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: .22em;
+  }
+  .text-btn:hover { color: var(--ink); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 3px dashed var(--ink); outline-offset: 3px;
+  }
+  input[type="date"], input[type="search"], input[type="text"], input[type="tel"], select {
+    font: inherit; color: var(--ink); background: var(--field);
+    border: 2px solid var(--ink); border-radius: 0; padding: .45rem .6rem; min-width: 0;
+  }
+  .field { display: grid; gap: .25rem; font-weight: 600; font-size: .92rem; }
+  .field .req { font-weight: 400; font-style: italic; color: var(--muted); margin-left: .4rem; }
+  .field.grow { flex: 1 1 16rem; max-width: 28rem; }
+  .field input[type="search"] { width: 100%; font-size: 1.05rem; }
+  .field input, .field select { width: 100%; }
+
+  /* top navigation */
+  .nav { display: flex; flex-wrap: wrap; padding: 0 2px 2px 0; margin-bottom: 2rem; }
+  .nav .tab { font-size: 1.2rem; padding: .8rem 1.6rem; }
+
+  /* selector banks */
+  .tabs { display: flex; flex-wrap: wrap; margin-top: 1.5rem; padding: 0 2px 2px 0; }
+  .tab {
+    font: 700 .95rem var(--serif); background: var(--panel); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 0; margin: 0 -2px -2px 0;
+    padding: .55rem .9rem; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem;
+  }
+  .tab:hover { background: var(--plate); }
+  .tab[aria-current="true"] { background: var(--ink); color: var(--panel); position: relative; z-index: 1; }
+  .count { min-width: 1.6em; padding: 0 .4em; text-align: center; font-size: .82rem; font-weight: 700; background: var(--ink); color: var(--panel); }
+  .tab[aria-current="true"] .count { background: var(--panel); color: var(--ink); }
+
+  .rowset { display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+  .statuses { display: inline-flex; flex-wrap: wrap; margin-top: 1.25rem; padding-right: 2px; }
+  .seg {
+    font: 700 .9rem var(--serif); background: var(--panel); color: var(--muted);
+    border: 2px solid var(--ink); border-radius: 0; margin-right: -2px; padding: .3rem .85rem; cursor: pointer;
+    display: inline-flex; gap: .5rem; align-items: center;
+  }
+  .seg[aria-pressed="true"] { background: var(--ink); color: var(--panel); position: relative; z-index: 1; }
+  .seg .count { background: var(--muted); color: var(--panel); }
+  .seg[aria-pressed="true"] .count { background: var(--panel); color: var(--ink); }
+
+  /* toolbar and progress */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.25rem; }
+  .hint { margin: .7rem 0 0; color: var(--muted); font-style: italic; }
+  .hint:empty { display: none; }
+  .progress { display: none; height: 14px; margin-top: .8rem; border: 2px solid var(--ink); }
+  .progress.on {
+    display: block; background: repeating-linear-gradient(-45deg, var(--stripe-a) 0 10px, var(--stripe-b) 10px 20px);
+    background-size: 28.28px 28.28px; animation: crawl .8s linear infinite;
+  }
+  @keyframes crawl { to { background-position: 28.28px 0; } }
+  @media (prefers-reduced-motion: reduce) { .progress.on { animation: none; } }
+
+  /* cards */
+  .card {
+    position: relative; display: grid; grid-template-columns: 11.5rem 1fr; gap: 0 1.5rem;
+    margin-top: 1.25rem; padding: 1.25rem; background: var(--panel); border: 2px solid var(--ink);
+  }
+  .card.attention { padding-left: calc(1.25rem + 16px); }
+  .card.attention::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px;
+    background: repeating-linear-gradient(-45deg, var(--stripe-a) 0 7px, var(--panel) 7px 14px);
+    border-right: 2px solid var(--ink);
+  }
+  .plate { align-self: start; background: var(--plate); border: 2px solid var(--ink); }
+  .plate p { margin: 0; padding: .5rem .75rem; border-bottom: 1px solid var(--rule); font-size: .95rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .plate p:first-child { font-weight: 700; font-size: 1.05rem; }
+  .plate p:last-child { border-bottom: 0; }
+  .plate p.alert { background: var(--ink); color: var(--panel); font-weight: 700; }
+  .card h2 { margin: 0 0 .3rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+  .meta { margin: 0 0 .7rem; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.25rem; margin: .5rem 0 0; }
+  textarea {
+    display: block; width: 100%; min-height: 6rem; resize: vertical;
+    font: 400 1.05rem/1.6 var(--serif); color: var(--ink); background: var(--field);
+    border: 2px solid var(--ink); border-radius: 0; padding: .8rem .9rem;
+  }
+  textarea[readonly] { color: var(--muted); resize: none; background: transparent; border-color: var(--rule); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .6rem; margin-top: .9rem; }
+  .actions .spacer { margin-left: auto; }
+
+  /* inline forms */
+  .panel { margin-top: 1rem; padding: 1rem 1.1rem 1.1rem; border: 2px solid var(--ink); background: var(--plate); }
+  .panel h3 { margin: 0 0 .8rem; font-size: 1.15rem; font-weight: 700; }
+  .panel .note { margin: .7rem 0 0; color: var(--muted); font-style: italic; font-size: .95rem; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem 1rem; }
+  .panel .actions { margin-top: 1rem; }
+  #form .panel { margin-top: 1.25rem; background: var(--panel); }
+
+  details { margin-top: 1rem; border-top: 1px solid var(--rule); padding-top: .7rem; }
+  summary { font-weight: 700; cursor: pointer; }
+  .comment { margin: .7rem 0 0; padding-left: .9rem; border-left: 2px solid var(--rule); }
+  .comment .when { color: var(--muted); font-style: italic; font-size: .9rem; }
+  .comment p { margin: 0; white-space: pre-wrap; }
+  .none { margin: .6rem 0 0; color: var(--muted); font-style: italic; }
+  .comment-form { margin-top: .9rem; }
+  .comment-form textarea { min-height: 4.5rem; }
+  .comment-form .btn { margin-top: .6rem; }
+
+  .empty { margin-top: 1.25rem; padding: 1.5rem; background: var(--panel); border: 2px solid var(--ink); max-width: 38rem; }
+  .empty p { margin: 0; }
+  .empty .title { font-weight: 700; font-size: 1.25rem; }
+  .empty .sub { color: var(--muted); font-style: italic; margin-top: .25rem; }
+
+  /* notice */
+  #notice {
+    position: fixed; left: 1rem; bottom: 1rem; max-width: min(32rem, calc(100vw - 2rem));
+    background: var(--ink); color: var(--panel); border: 2px solid var(--panel);
+    display: none; gap: .5rem; align-items: stretch; z-index: 5;
+  }
+  #notice.on { display: flex; }
+  #notice.error::before { content: ""; flex: 0 0 14px; background: repeating-linear-gradient(-45deg, var(--panel) 0 5px, var(--ink) 5px 10px); }
+  #notice span { padding: .75rem 0; flex: 1; }
+  #notice:not(.error) span { padding-left: 1rem; }
+  #notice button { background: none; border: 0; color: inherit; font: 700 .9rem var(--serif); text-decoration: underline; cursor: pointer; padding: 0 .9rem; }
+  #notice button[hidden] { display: none; }
+
+  @media (max-width: 44rem) {
+    .card { grid-template-columns: 1fr; }
+    .plate { display: flex; flex-wrap: wrap; margin-bottom: 1rem; }
+    .plate p { border-bottom: 0; border-right: 1px solid var(--rule); }
+    .plate p:last-child { border-right: 0; }
+    .actions .spacer { margin-left: 0; }
+    .nav .tab { padding: .7rem 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="band">
+    <div class="inner">
+      <h1>Stat</h1>
+      <p class="date" id="today"></p>
+    </div>
+  </div>
+  <div class="stripes"></div>
+</header>
+
+<div class="wrap">
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <main id="view"></main>
+</div>
+
+<div id="notice" role="status">
+  <span id="noticeText"></span>
+  <button type="button" id="noticeAction" hidden></button>
+  <button type="button" id="noticeClose">Close</button>
+</div>
+
+<script>
+  // Same origin by default. Open the page with ?api=http://127.0.0.1:8000 to point elsewhere.
+  const API = (new URLSearchParams(location.search).get("api") || "").replace(/\/$/, "");
+  const REACTIVATION_DAYS = 90;   // the Reactivate button looks at leads lost in this many days
+
+  const REASONS = [
+    ["birthday", "Birthdays", "Birthday"],
+    ["birthday_child", "Children’s birthdays", "Child’s birthday"],
+    ["renewal", "Renewals", "Renewal"],
+    ["welcome", "Welcome", "Welcome"],
+    ["follow_up", "Follow-ups", "Follow-up"],
+    ["owing", "Owing", "Owing"],
+    ["in_risk", "At risk", "At risk"],
+    ["reactivation", "Reactivation", "Reactivation"],
+  ];
+  const DRAFT_STATUSES = [["open", "Open"], ["sent", "Sent"], ["dismissed", "Dismissed"]];
+  const LEAD_STATUSES = [
+    ["new", "New"], ["contacted", "Contacted"], ["trying", "Trying"], ["intro_booked", "Intro booked"],
+    ["intro_done", "Intro done"], ["intro_cancelled", "Intro cancelled"], ["scheduling", "Scheduling"],
+    ["closing", "Closing"], ["closed", "Closed"], ["lost", "Lost"], ["reactivated", "Reactivated"], ["invalid", "Invalid"],
+  ];
+  const DEAD_LEAD = new Set(["lost", "closed", "invalid"]);
+  const STUDENT_STATES = [["in_risk", "In risk"], ["caution", "Caution"], ["stable", "Stable"], ["very_good", "Very good"]];
+  const ACADEMIES = [
+    ["campo_ourique", "Campo Ourique"], ["restelo", "Restelo"], ["cascais", "Cascais"],
+    ["campo_pequeno", "Campo Pequeno"], ["parque_nacoes", "Parque das Nações"], ["porto", "Porto"],
+  ];
+  const PAYMENTS = [["pif", "Paid in full (yearly)"], ["monthly", "Monthly"], ["other", "Other (class packs)"]];
+  const ORIGINS = [["other", "Other"], ["word_of_mouth", "Word of mouth"], ["socials", "Socials"], ["google", "Google"], ["walk_in", "Walk-in"], ["referral", "Referral"], ["event", "Event"]];
+  const AGE_GROUPS = [["adults", "Adults"], ["kids", "Kids"], ["teens", "Teens"]];
+  const PROGRAMS = [
+    ["tiny_tigers", "Tiny Tigers"], ["tigers_iniciados", "Tigers iniciados"], ["tigers_avancados", "Tigers avançados"],
+    ["kids_iniciados", "Kids iniciados"], ["kids_avancados", "Kids avançados"], ["teens", "Teens"], ["adultos", "Adultos"],
+    ["legends", "Legends"], ["krav", "Krav"], ["fitboxe", "Fitboxe"], ["blackbelts", "Blackbelts"],
+    ["blackbelts_kits", "Blackbelts kids"], ["pt", "PT"],
+  ];
+  const CHANNELS = [["whatsapp", "WhatsApp"], ["phone", "Phone call"], ["message", "Message"], ["email", "Email"]];
+  const OUTCOMES = [["scheduling", "Scheduling"], ["intro_booked", "Intro booked"], ["lost", "Lost"], ["closed", "Closed"]];
+  const VIEWS = ["drafts", "leads", "students"];
+
+  const state = {
+    view: "drafts",
+    drafts: { items: [], tab: "all", status: "open", busy: false, confirming: null, edits: new Map(), loaded: false },
+    leads: { items: [], status: "all", query: "", academy: "", busy: false, error: null, loaded: false },
+    students: { items: [], group: "active", rule: "all", stateFilter: "", payment: "", query: "", error: null, loaded: false },
+    panel: null,               // the open inline form: { key, type, values }
+    extraPeople: new Map(),    // people fetched one by one when the lists do not have them
+    openComments: new Set(),   // sections left open
+    commentText: new Map(),    // unsent comment text
+  };
+  let leadById = new Map(), studentById = new Map();
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const pretty = (v) => (v ? String(v).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "");
+  const labelOf = (list, key) => (list.find((x) => x[0] === key) || [key, pretty(key)])[1];
+
+  /* ---------- dates and money ---------- */
+  const isoLocal = (d) => d.toLocaleDateString("en-CA");
+  const todayISO = () => isoLocal(new Date());
+  const parts = (iso) => iso.split("-").map(Number);
+  const toISO = (y, m, d) => String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  const daysBetween = (a, b) => {
+    const [ya, ma, da] = parts(a), [yb, mb, db] = parts(b);
+    return Math.round((Date.UTC(yb, mb - 1, db) - Date.UTC(ya, ma - 1, da)) / 86400000);
+  };
+  function addMonths(iso, n) {      // same rule as relativedelta: the day is clamped to the month's length
+    const [y, m, d] = parts(iso);
+    const first = new Date(Date.UTC(y, m - 1 + n, 1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    return toISO(first.getUTCFullYear(), first.getUTCMonth() + 1, Math.min(d, last));
+  }
+  const fmt = (iso) => {
+    const [y, m, d] = parts(iso);
+    const opts = { day: "numeric", month: "short" };
+    if (y !== new Date().getFullYear()) opts.year = "numeric";
+    return new Date(y, m - 1, d).toLocaleDateString("en-GB", opts);
+  };
+  const ageOn = (dob, today) => {
+    const [y, m, d] = parts(dob), [ty, tm, td] = parts(today);
+    return ty - y - (tm < m || (tm === m && td < d) ? 1 : 0);
+  };
+  const money = (cents) => (cents / 100).toLocaleString("pt-PT", { style: "currency", currency: "EUR" });
+  const toCents = (text) => {
+    const n = parseFloat(String(text ?? "").replace(",", "."));
+    return Number.isFinite(n) ? Math.round(n * 100) : NaN;
+  };
+
+  /* ---------- api ---------- */
+  async function api(path, options = {}) {
+    let res;
+    try {
+      res = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...options });
+    } catch {
+      throw new Error("Cannot reach the server. Check that it is running" + (API ? " at " + API : "") + ".");
+    }
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const body = await res.json();
+        detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      } catch { /* no json body */ }
+      let message = detail || "Request failed (" + res.status + ").";
+      if ((res.status === 404 || res.status === 405) && (detail === "Not Found" || detail === "Method Not Allowed")) {
+        message = "The server has no route for " + (options.method || "GET") + " " + path.split("?")[0] + " yet.";
+      }
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  }
+  const send = (path, method = "POST", body) =>
+    api(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+
+  let noticeTimer;
+  function notify(message, kind = "info", action = null) {
+    clearTimeout(noticeTimer);
+    const box = $("notice");
+    box.setAttribute("role", kind === "error" ? "alert" : "status");
+    box.classList.toggle("error", kind === "error");
+    $("noticeText").textContent = message;
+    const btn = $("noticeAction");
+    btn.hidden = !action;
+    btn.textContent = action ? action.label : "";
+    btn.onclick = action ? () => { box.classList.remove("on"); action.run(); } : null;
+    box.classList.add("on");
+    if (kind !== "error") noticeTimer = setTimeout(() => box.classList.remove("on"), action ? 9000 : 3000);
+  }
+  $("noticeClose").addEventListener("click", () => $("notice").classList.remove("on"));
+
+  /* ---------- people directory ---------- */
+  function indexPeople() {
+    leadById = new Map(state.leads.items.map((l) => [l.id, l]));
+    studentById = new Map(state.students.items.map((s) => [s.id, s]));
+  }
+  const personKey = (d) => (d.student_id != null ? "s:" + d.student_id : "l:" + d.lead_id);
+  function personOf(d) {
+    const e = d.student_id != null ? studentById.get(d.student_id) : leadById.get(d.lead_id);
+    const kind = d.student_id != null ? "student" : "lead";
+    if (e) return { name: e.name, phone: e.phone, kind };
+    const extra = state.extraPeople.get(personKey(d));
+    if (extra) return extra;
+    return { name: (kind === "student" ? "Student #" + d.student_id : "Lead #" + d.lead_id), phone: null, kind };
+  }
+  async function loadMissingPeople() {
+    const need = new Set();
+    for (const d of state.drafts.items) {
+      const known = d.student_id != null ? studentById.has(d.student_id) : leadById.has(d.lead_id);
+      if (!known && !state.extraPeople.has(personKey(d))) need.add(personKey(d));
+    }
+    await Promise.all([...need].map(async (key) => {
+      const [kind, id] = key.split(":");
+      try {
+        const p = await api("/" + (kind === "s" ? "students" : "leads") + "/" + id);
+        state.extraPeople.set(key, { name: p.name, phone: p.phone, kind: kind === "s" ? "student" : "lead" });
+      } catch { /* falls back to "Student #id" */ }
+    }));
+  }
+
+  /* ---------- loading ---------- */
+  async function loadLeads() {
+    try { state.leads.items = await api("/leads?limit=500"); state.leads.error = null; }
+    catch (e) { state.leads.error = e.message; }
+    state.leads.loaded = true; indexPeople();
+  }
+  async function loadStudents() {
+    try { state.students.items = await api("/students"); state.students.error = null; }
+    catch (e) {
+      state.students.error = (e.status === 404 || e.status === 405)
+        ? "The server has no list of students yet (GET /students)." : e.message;
+    }
+    state.students.loaded = true; indexPeople();
+  }
+  async function loadDrafts() {
+    state.drafts.items = await api("/drafts");
+    await loadMissingPeople();
+    state.drafts.loaded = true;
+  }
+
+  /* ---------- shared helpers ---------- */
+  const plateHtml = (rows) => rows.map(([cls, text]) => `<p${cls ? ` class="${cls}"` : ""}>${esc(text)}</p>`).join("");
+  const emptyBox = (title, sub) => `<div class="empty"><p class="title">${esc(title)}</p>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>`;
+  const errorBox = (msg) => `<div class="empty"><p class="title">Could not load this list.</p><p class="sub">${esc(msg)}</p></div>`;
+  const countBlock = (n) => (n ? `<span class="count">${n}</span>` : "");
+  const isOpenLead = (l) => !DEAD_LEAD.has(l.status);
+
+  function whatsappNumber(phone) {
+    if (!phone) return null;
+    let digits = phone.replace(/\D/g, "");
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    if (/^9\d{8}$/.test(digits)) digits = "351" + digits;   // Portuguese mobile without country code
+    return digits.length >= 9 ? digits : null;
+  }
+  function autosize() {
+    document.querySelectorAll("textarea.js-draft").forEach((t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; });
+  }
+
+  /* ---------- navigation ---------- */
+  function renderNav() {
+    const openDrafts = state.drafts.items.filter((d) => d.status === "draft" || d.status === "revised").length;
+    const openLeads = state.leads.items.filter(isOpenLead).length;
+    const active = state.students.items.filter((s) => !s.end_date).length;
+    const tabs = [["drafts", "Drafts", openDrafts], ["leads", "Leads", openLeads], ["students", "Students", active]];
+    $("nav").innerHTML = tabs.map(([key, label, n]) =>
+      `<button class="tab" type="button" data-view="${key}" aria-current="${state.view === key}">${label}${countBlock(n)}</button>`).join("");
+  }
+
+  const selectOptions = (list, value, blank) =>
+    (blank === undefined ? "" : `<option value="">${esc(blank)}</option>`) +
+    list.map(([k, l]) => `<option value="${esc(k)}" ${k === value ? "selected" : ""}>${esc(l)}</option>`).join("");
+
+  function renderShell() {
+    state.panel = null;
+    if (state.view === "drafts") {
+      $("view").innerHTML = `
+        <div class="toolbar"><button class="btn primary" id="generate" type="button">Write today’s messages</button></div>
+        <p class="hint" id="hint" aria-live="polite"></p>
+        <div class="progress" id="progress"></div>
+        <nav class="tabs" id="subnav" aria-label="Message type"></nav>
+        <div class="statuses" id="subnav2" role="group" aria-label="Show"></div>
+        <div id="items"></div>`;
+      renderGenerate();
+    } else if (state.view === "leads") {
+      $("view").innerHTML = `
+        <div class="toolbar">
+          <label class="field grow">Search by name<input type="search" id="search" autocomplete="off" value="${esc(state.leads.query)}"></label>
+          <label class="field">Academy<select id="filterAcademy">${selectOptions(ACADEMIES, state.leads.academy, "Any academy")}</select></label>
+          <button class="btn" id="addLead" type="button">Add lead</button>
+          <button class="btn primary" id="reactivate" type="button">Reactivate</button>
+        </div>
+        <p class="hint" id="hint"></p>
+        <div class="progress" id="progress"></div>
+        <div id="form"></div>
+        <nav class="tabs" id="subnav" aria-label="Lead status"></nav>
+        <div id="items"></div>`;
+      renderReactivate();
+    } else {
+      $("view").innerHTML = `
+        <div class="toolbar">
+          <label class="field grow">Search by name<input type="search" id="search" autocomplete="off" value="${esc(state.students.query)}"></label>
+          <label class="field">State<select id="filterState">${selectOptions(STUDENT_STATES, state.students.stateFilter, "Any state")}</select></label>
+          <label class="field">Payment<select id="filterPayment">${selectOptions(PAYMENTS, state.students.payment, "Any payment")}</select></label>
+          <button class="btn primary" id="addStudent" type="button">Add student</button>
+        </div>
+        <div id="form"></div>
+        <div class="rowset">
+          <div class="statuses" id="subnav2" role="group" aria-label="Students"></div>
+          <div class="statuses" id="subnav" role="group" aria-label="Quick filter"></div>
+        </div>
+        <div id="items"></div>`;
+    }
+    renderBody();
+  }
+
+  function renderBody() {
+    if (state.view === "drafts") { renderDraftTabs(); renderDraftItems(); }
+    else if (state.view === "leads") { renderForm(); renderLeadTabs(); renderLeadItems(); }
+    else { renderForm(); renderStudentTabs(); renderStudentItems(); }
+  }
+
+  async function showView(view) {
+    state.view = view;
+    if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+    renderNav(); renderShell();
+    try {
+      if (view === "drafts") await loadDrafts();
+      if (view === "leads") await loadLeads();
+      if (view === "students") await loadStudents();
+    } catch (e) { notify(e.message, "error"); }
+    if (state.view === view) { renderNav(); renderBody(); }
+  }
+
+  /* ================= DRAFTS ================= */
+  const isOpenDraft = (d) => d.status === "draft" || d.status === "revised";
+  const isLateDraft = (d) => isOpenDraft(d) && daysBetween(todayISO(), d.to_send) < 0;
+  const draftText = (d) => (state.drafts.edits.has(d.id) ? state.drafts.edits.get(d.id) : d.text);
+  const draftDirty = (d) => state.drafts.edits.has(d.id) && state.drafts.edits.get(d.id) !== d.text;
+  const reasonSingular = (r) => (REASONS.find((x) => x[0] === r) || [r, r, pretty(r)])[2];
+
+  function visibleDrafts() {
+    const D = state.drafts, today = todayISO();
+    const list = D.items.filter((d) => (D.tab === "all" || d.reason === D.tab) && (D.status === "open" ? isOpenDraft(d) : d.status === D.status));
+    return list.sort((a, b) => {
+      if (isOpenDraft(a) && isOpenDraft(b)) return daysBetween(today, a.to_send) - daysBetween(today, b.to_send) || a.id - b.id;
+      return b.id - a.id;
+    });
+  }
+
+  function draftNotes(d) {
+    const p = personOf(d);
+    const rows = [["", reasonSingular(d.reason)], ["", p.kind === "lead" ? "Lead" : "Student"]];
+    if (isOpenDraft(d)) {
+      const diff = daysBetween(todayISO(), d.to_send);
+      if (diff === 0) rows.push(["", "Due today"]);
+      else if (diff > 0) rows.push(["", "Due " + fmt(d.to_send)]);
+      else rows.push(["alert", "Late by " + -diff + (diff === -1 ? " day" : " days")]);
+      if (d.status === "revised") rows.push(["", "Edited"]);
+    } else if (d.status === "sent") rows.push(["", "Sent " + (d.sent_at ? fmt(d.sent_at) : "")]);
+    else rows.push(["", "Dismissed"]);
+    return rows;
+  }
+
+  function renderDraftTabs() {
+    const D = state.drafts;
+    const openCount = (r) => D.items.filter((d) => isOpenDraft(d) && (r === "all" || d.reason === r)).length;
+    const known = new Set(REASONS.map((r) => r[0]));
+    const extra = [...new Set(D.items.map((d) => d.reason))].filter((r) => !known.has(r));
+    const tabs = [["all", "All"], ...REASONS.map((r) => [r[0], r[1]]), ...extra.map((r) => [r, pretty(r)])];
+    $("subnav").innerHTML = tabs.map(([key, label]) =>
+      `<button class="tab" type="button" data-tab="${esc(key)}" aria-current="${D.tab === key}">${esc(label)}${countBlock(openCount(key))}</button>`).join("");
+    $("subnav2").innerHTML = DRAFT_STATUSES.map(([key, label]) =>
+      `<button class="seg" type="button" data-dstatus="${key}" aria-pressed="${D.status === key}">${label}</button>`).join("");
+  }
+
+  function renderDraftItems() {
+    const D = state.drafts;
+    const box = $("items");
+    if (!D.loaded) { box.innerHTML = emptyBox("Loading messages…"); return; }
+    const drafts = visibleDrafts();
+    if (!drafts.length) {
+      if (!D.items.length) box.innerHTML = emptyBox("No messages yet.", "Write today’s messages to fill these tabs.");
+      else box.innerHTML = emptyBox((D.status === "open" ? "Nothing waiting" : "Nothing " + D.status) + (D.tab === "all" ? "" : " in " + labelOf(REASONS, D.tab)) + ".");
+      return;
+    }
+    box.innerHTML = drafts.map((d) => {
+      const p = personOf(d), open = isOpenDraft(d), hasNumber = !!whatsappNumber(p.phone);
+      return `
+      <article class="card${isLateDraft(d) ? " attention" : ""}" data-kind="draft" data-id="${d.id}">
+        <div class="plate">${plateHtml(draftNotes(d))}</div>
+        <div>
+          <h2>${esc(p.name)}</h2>
+          <textarea class="js-draft" data-id="${d.id}" aria-label="Message for ${esc(p.name)}" ${open ? "" : "readonly"}>${esc(draftText(d))}</textarea>
+          <div class="actions">
+            ${open ? `<button class="btn" type="button" data-action="save" ${draftDirty(d) ? "" : "disabled"}>Save edit</button>` : ""}
+            <button class="btn" type="button" data-action="copy">Copy</button>
+            ${open ? `<button class="btn" type="button" data-action="whatsapp" ${hasNumber ? "" : "disabled"} title="${hasNumber ? "" : "No phone number on file"}">Open WhatsApp</button>
+            <button class="btn primary" type="button" data-action="send">Mark sent</button>
+            <button class="text-btn spacer" type="button" data-action="dismiss">${D.confirming === d.id ? "Dismiss for good" : "Dismiss"}</button>` : ""}
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+    autosize();
+  }
+
+  function renderGenerate() {
+    const btn = $("generate");
+    if (!btn) return;
+    btn.disabled = state.drafts.busy;
+    btn.textContent = state.drafts.busy ? "Writing messages…" : "Write today’s messages";
+    $("progress").classList.toggle("on", state.drafts.busy);
+    $("hint").textContent = state.drafts.busy ? "This can take a few minutes while the model writes each one." : "";
+  }
+
+  function replaceDraft(updated) {
+    state.drafts.items = state.drafts.items.map((d) => (d.id === updated.id ? updated : d));
+    state.drafts.edits.delete(updated.id);
+  }
+  async function saveDraftText(d) {
+    replaceDraft(await send("/drafts/" + d.id + "/edit_text", "PATCH", { text: draftText(d) }));
+  }
+
+  async function draftAction(action, d, card) {
+    const D = state.drafts;
+    if (action !== "dismiss") D.confirming = null;
+    if (action === "copy") {
+      try { await navigator.clipboard.writeText(draftText(d)); notify("Copied"); }
+      catch { card.querySelector("textarea").select(); notify("Press Ctrl+C to copy the selected text"); }
+      return;
+    }
+    if (action === "whatsapp") {
+      window.open("https://wa.me/" + whatsappNumber(personOf(d).phone) + "?text=" + encodeURIComponent(draftText(d)), "_blank", "noopener");
+      return;
+    }
+    if (action === "dismiss" && D.confirming !== d.id) {
+      D.confirming = d.id; renderDraftItems();
+      setTimeout(() => { if (D.confirming === d.id) { D.confirming = null; if (state.view === "drafts") renderDraftItems(); } }, 4000);
+      return;
+    }
+    card.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    try {
+      if (action === "save") { await saveDraftText(d); notify("Saved"); }
+      if (action === "send") {
+        if (draftDirty(d)) await saveDraftText(d);
+        replaceDraft(await send("/drafts/" + d.id + "/send", "PATCH"));
+        notify("Marked as sent");
+      }
+      if (action === "dismiss") {
+        D.confirming = null;
+        replaceDraft(await send("/drafts/" + d.id + "/dismiss", "PATCH"));
+        notify("Dismissed");
+      }
+    } catch (e) { notify(e.message, "error"); }
+    renderNav(); renderDraftTabs(); renderDraftItems();
+  }
+
+  async function generateDrafts() {
+    const D = state.drafts;
+    D.busy = true; renderGenerate();
+    let created = null;
+    try { created = await send("/drafts/generate?to_send=" + todayISO()); }
+    catch (e) { notify(e.message, "error"); }
+    try { await loadDrafts(); } catch (e) { notify(e.message, "error"); }
+    D.busy = false;
+    renderNav();
+    if (state.view === "drafts") { renderGenerate(); renderDraftTabs(); renderDraftItems(); }
+    if (created) notify(created.length ? "Wrote " + created.length + (created.length === 1 ? " message" : " messages") : "Nothing new to write");
+  }
+
+  /* ================= INLINE FORMS ================= */
+  const fv = (name, fallback = "") => {
+    const v = state.panel && state.panel.values[name];
+    return v !== undefined ? v : fallback;
+  };
+  const textField = (label, name, { type = "text", req = false, fallback = "", attrs = "" } = {}) =>
+    `<label class="field">${esc(label)}${req ? '<span class="req">required</span>' : ""}<input type="${type}" name="${name}" value="${esc(fv(name, fallback))}" ${req ? "required" : ""} ${attrs}></label>`;
+  const selectField = (label, name, list, { req = false, fallback = "", blank = "Choose…" } = {}) =>
+    `<label class="field">${esc(label)}${req ? '<span class="req">required</span>' : ""}<select name="${name}" ${req ? "required" : ""}>${selectOptions(list, fv(name, fallback), blank)}</select></label>`;
+  const formHtml = (type, title, body, submitLabel, note = "") => `
+    <form class="panel" data-type="${type}">
+      <h3>${esc(title)}</h3>
+      <div class="form-grid">${body}</div>
+      ${note ? `<p class="note">${esc(note)}</p>` : ""}
+      <div class="actions">
+        <button class="btn primary" type="submit">${esc(submitLabel)}</button>
+        <button class="text-btn" type="button" data-action="close-panel">Cancel</button>
+      </div>
+    </form>`;
+
+  function leadForms(l) {
+    return {
+      contact: () => formHtml("lead-contact", "Log a contact",
+        textField("Date", "when", { type: "date", req: true, fallback: todayISO() }) +
+        selectField("Channel", "channel", CHANNELS, { req: true, fallback: "whatsapp" }) +
+        selectField("Did they answer?", "answered", [["yes", "Yes, they answered"], ["no", "No answer"]], { req: true, fallback: "yes", blank: undefined }) +
+        selectField("Outcome", "outcome", OUTCOMES, { blank: "No outcome" }) +
+        textField("Reason, if lost", "lost_reason"),
+        "Save contact", "The outcome only counts when they answered. A lost outcome needs a reason."),
+      lost: () => formHtml("lead-lost", "Mark " + l.name + " as lost",
+        textField("Reason", "reason", { req: true }), "Mark lost"),
+      convert: () => formHtml("lead-convert", "Convert " + l.name + " to a student",
+        textField("Date of birth", "date_of_birth", { type: "date", req: true }) +
+        selectField("Payment", "payment", PAYMENTS, { req: true }) +
+        selectField("Program", "program", PROGRAMS, { req: true, fallback: l.program || "" }) +
+        textField("Start date", "start_date", { type: "date", fallback: todayISO() }) +
+        (l.academy ? "" : selectField("Academy", "academy", ACADEMIES, { req: true })) +
+        (l.phone ? "" : textField("Phone", "phone", { type: "tel", req: true })),
+        "Convert", "This closes the lead and creates the student with the plan end calculated from the start date."),
+      edit: () => formHtml("lead-edit", "Edit details",
+        textField("Phone", "phone", { type: "tel", fallback: l.phone || "" }) +
+        selectField("Origin", "origin", ORIGINS, { fallback: l.origin || "", blank: "Unknown" }) +
+        selectField("Academy", "academy", ACADEMIES, { fallback: l.academy || "", blank: "Not set" }) +
+        selectField("Age group", "age_group", AGE_GROUPS, { fallback: l.age_group || "", blank: "Not set" }) +
+        selectField("Program", "program", PROGRAMS, { fallback: l.program || "", blank: "Not set" }),
+        "Save details"),
+    };
+  }
+
+  function studentForms(s) {
+    return {
+      contact: () => formHtml("student-contact", "Log a contact",
+        textField("Date", "when", { type: "date", req: true, fallback: todayISO() }) +
+        selectField("Channel", "channel", CHANNELS, { req: true, fallback: "whatsapp" }) +
+        selectField("Did they answer?", "answered", [["yes", "Yes, they answered"], ["no", "No answer"]], { req: true, fallback: "yes", blank: undefined }),
+        "Save contact"),
+      charge: () => formHtml("student-charge", "Charge " + s.name,
+        textField("Amount (€)", "amount", { req: true, attrs: 'inputmode="decimal"' }), "Add charge",
+        "Adds to what the student owes now (" + money(s.amount_due_cents) + ")."),
+      pay: () => `
+        <form class="panel" data-type="student-pay">
+          <h3>Register a payment from ${esc(s.name)}</h3>
+          <div class="form-grid">${textField("Amount (€)", "amount", { req: true, attrs: 'inputmode="decimal"' })}</div>
+          <p class="note">Owes ${esc(money(s.amount_due_cents))}. A payment cannot be larger than that.</p>
+          <div class="actions">
+            <button class="btn primary" type="submit">Register payment</button>
+            <button class="btn" type="button" data-action="pay-full">Full amount</button>
+            <button class="text-btn" type="button" data-action="close-panel">Cancel</button>
+          </div>
+        </form>`,
+      leave: () => formHtml("student-leave", "Mark " + s.name + " as left",
+        textField("Last day", "end_date", { type: "date", req: true, fallback: todayISO() }), "Mark as left",
+        "They move to Past and stop appearing in follow-ups and renewals."),
+      edit: () => formHtml("student-edit", "Edit details",
+        textField("Phone", "phone", { type: "tel", req: true, fallback: s.phone || "" }) +
+        textField("Teacher", "teacher", { fallback: s.teacher || "" }) +
+        selectField("Academy", "academy", ACADEMIES, { req: true, fallback: s.academy || "" }) +
+        selectField("Program", "program", PROGRAMS, { fallback: s.program || "", blank: "Not set" }) +
+        selectField("Payment", "payment_type", PAYMENTS, { req: true, fallback: s.payment_type || "" }) +
+        textField("PIN", "pin", { fallback: s.pin || "" }),
+        "Save details"),
+    };
+  }
+
+  function panelFor(kind, e) {
+    const key = (kind === "lead" ? "l:" : "s:") + e.id;
+    if (!state.panel || state.panel.key !== key) return "";
+    const make = (kind === "lead" ? leadForms(e) : studentForms(e))[state.panel.type];
+    return make ? make() : "";
+  }
+
+  function addForm() {
+    if (state.view === "leads" && state.panel && state.panel.key === "new-lead") {
+      return formHtml("new-lead", "Add a lead",
+        textField("Name", "name", { req: true }) +
+        textField("Phone", "phone", { type: "tel" }) +
+        selectField("Origin", "origin", ORIGINS, { blank: "Unknown" }) +
+        selectField("Academy", "academy", ACADEMIES, { blank: "Not set" }) +
+        selectField("Age group", "age_group", AGE_GROUPS, { blank: "Not set" }) +
+        selectField("Program", "program", PROGRAMS, { blank: "Not set" }) +
+        textField("Next follow-up", "next_contact", { type: "date" }),
+        "Add lead");
+    }
+    if (state.view === "students" && state.panel && state.panel.key === "new-student") {
+      return formHtml("new-student", "Add a student",
+        textField("Name", "name", { req: true }) +
+        textField("Phone", "phone", { type: "tel", req: true }) +
+        textField("Date of birth", "date_of_birth", { type: "date", req: true }) +
+        textField("Start date", "start_date", { type: "date", req: true, fallback: todayISO() }) +
+        selectField("Academy", "academy", ACADEMIES, { req: true }) +
+        selectField("Payment", "payment_type", PAYMENTS, { req: true }) +
+        textField("Amount owed (€)", "amount_due", { fallback: "0", attrs: 'inputmode="decimal"' }),
+        "Add student", "The plan end date is worked out from the start date and the payment type.");
+    }
+    return "";
+  }
+  function renderForm() { const box = $("form"); if (box) box.innerHTML = addForm(); }
+
+  function renderEntityViews() {
+    renderNav();
+    if (state.view === "leads") { renderForm(); renderLeadTabs(); renderLeadItems(); }
+    if (state.view === "students") { renderForm(); renderStudentTabs(); renderStudentItems(); }
+  }
+
+  function openPanel(key, type) {
+    state.panel = state.panel && state.panel.key === key && state.panel.type === type ? null : { key, type, values: {} };
+    renderEntityViews();
+    if (state.panel) setTimeout(() => { const f = document.querySelector("form.panel input, form.panel select"); if (f) f.focus(); }, 0);
+  }
+  function closePanel() { state.panel = null; renderEntityViews(); }
+
+  /* ================= COMMENTS AND SHARED CARD PARTS ================= */
+  function commentsHtml(kind, e, canAdd = true) {
+    const key = (kind === "lead" ? "l:" : "s:") + e.id;
+    const text = state.commentText.get(key) || "";
+    const list = [...(e.comments || [])].reverse().map((c) =>
+      `<div class="comment"><span class="when">${esc(fmt(c.when))}</span><p>${esc(c.text)}</p></div>`).join("") || `<p class="none">No comments yet.</p>`;
+    return `
+      <details data-key="${key}" ${state.openComments.has(key) ? "open" : ""}>
+        <summary>Comments (${(e.comments || []).length})</summary>
+        ${list}
+        ${canAdd ? `<div class="comment-form">
+          <textarea class="js-comment" data-key="${key}" aria-label="New comment for ${esc(e.name)}" placeholder="Write a comment">${esc(text)}</textarea>
+          <button class="btn" type="button" data-action="comment" ${text.trim() ? "" : "disabled"}>Add comment</button>
+        </div>` : `<p class="none">Reopen this lead to add comments.</p>`}
+      </details>`;
+  }
+  function contactsHtml(kind, e) {
+    const key = "c:" + (kind === "lead" ? "l:" : "s:") + e.id;
+    const list = [...(e.contacts || [])].reverse().map((c) =>
+      `<div class="comment"><span class="when">${esc(fmt(c.when))}</span><p>${esc(labelOf(CHANNELS, c.channel))}, ${c.answered ? "answered" : "no answer"}</p></div>`).join("") || `<p class="none">No contacts logged yet.</p>`;
+    return `<details data-key="${key}" ${state.openComments.has(key) ? "open" : ""}><summary>Contacts (${(e.contacts || []).length})</summary>${list}</details>`;
+  }
+  const followUpField = (e) => `
+    <label class="field">Next follow-up
+      <input type="date" class="js-date" value="${esc(e.next_contact || "")}">
+    </label>
+    ${e.next_contact ? `<button class="text-btn" type="button" data-action="clear-date">Clear date</button>` : ""}`;
+  const panelBtn = (type, label, primary = false) => `<button class="btn${primary ? " primary" : ""}" type="button" data-panel="${type}">${label}</button>`;
+  const actionBtn = (action, label) => `<button class="btn" type="button" data-action="${action}">${label}</button>`;
+
+  function replaceEntity(kind, updated) {
+    const bucket = kind === "lead" ? state.leads : state.students;
+    bucket.items = bucket.items.map((x) => (x.id === updated.id ? updated : x));
+    indexPeople();
+  }
+  const entityPath = (kind, id) => (kind === "lead" ? "/leads/" : "/students/") + id;
+
+  /** Sends one request that returns the updated lead or student, stores it and refreshes the page. */
+  async function changeEntity(kind, id, path, method, body, done, { closePanelOnSuccess = true } = {}) {
+    try {
+      replaceEntity(kind, await send(path, method, body));
+      if (closePanelOnSuccess) state.panel = null;
+      notify(done);
+    } catch (e) { notify(e.message, "error"); }
+    renderEntityViews();
+  }
+
+  async function addComment(kind, id, card) {
+    const key = (kind === "lead" ? "l:" : "s:") + id;
+    const text = (state.commentText.get(key) || "").trim();
+    if (!text) return;
+    card.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    try {
+      replaceEntity(kind, await send(entityPath(kind, id) + "/comments", "POST", { text }));
+      state.commentText.delete(key);
+      state.openComments.add(key);
+      notify("Comment added");
+    } catch (e) { notify(e.message, "error"); }
+    renderEntityViews();
+  }
+
+  /* ================= LEADS ================= */
+  const leadNeedsFollowUp = (l) => l.status !== "lost" && !!l.next_contact && l.next_contact <= todayISO();
+
+  function renderLeadTabs() {
+    const L = state.leads;
+    const counts = new Map();
+    for (const l of L.items) counts.set(l.status, (counts.get(l.status) || 0) + 1);
+    const tabs = [["all", "All", L.items.length], ["due", "Follow-up due", L.items.filter(leadNeedsFollowUp).length],
+      ...LEAD_STATUSES.filter(([k]) => counts.has(k) || L.status === k).map(([k, label]) => [k, label, counts.get(k) || 0])];
+    const known = new Set(LEAD_STATUSES.map((s) => s[0]));
+    for (const [k, n] of counts) if (!known.has(k)) tabs.push([k, pretty(k), n]);
+    $("subnav").innerHTML = tabs.map(([key, label, n]) =>
+      `<button class="tab" type="button" data-lstatus="${esc(key)}" aria-current="${L.status === key}">${esc(label)}${countBlock(n)}</button>`).join("");
+  }
+
+  function renderReactivate() {
+    const btn = $("reactivate");
+    if (!btn) return;
+    btn.disabled = state.leads.busy;
+    btn.textContent = state.leads.busy ? "Writing messages…" : "Reactivate";
+    $("progress").classList.toggle("on", state.leads.busy);
+    $("hint").textContent = state.leads.busy
+      ? "This can take a few minutes while the model writes each one."
+      : "Reactivate writes messages for leads lost in the last " + REACTIVATION_DAYS + " days. They appear in Drafts under Reactivation.";
+  }
+
+  function leadsShown() {
+    const L = state.leads, q = norm(L.query.trim());
+    const list = L.items.filter((l) =>
+      (L.status === "all" || (L.status === "due" ? leadNeedsFollowUp(l) : l.status === L.status)) &&
+      (!L.academy || l.academy === L.academy) && (!q || norm(l.name).includes(q)));
+    return list.sort((a, b) => (leadNeedsFollowUp(b) - leadNeedsFollowUp(a)) ||
+      (leadNeedsFollowUp(a) && leadNeedsFollowUp(b) ? daysBetween(b.next_contact, a.next_contact) : 0) || a.name.localeCompare(b.name));
+  }
+
+  function leadActions(l) {
+    const s = l.status, buttons = [];
+    if (s === "lost") buttons.push(`<button class="btn primary" type="button" data-action="reopen">Reopen</button>`);
+    else if (isOpenLead(l)) {
+      buttons.push(panelBtn("contact", "Log contact", true));
+      if (s === "intro_booked") buttons.push(actionBtn("intro-done", "Intro done"), actionBtn("cancel-intro", "Cancel intro"));
+      else buttons.push(actionBtn("book-intro", "Book intro"));
+      if (s !== "scheduling") buttons.push(actionBtn("scheduling", "Scheduling"));
+      buttons.push(panelBtn("convert", "Convert to student"));
+    }
+    buttons.push(panelBtn("edit", "Edit details"));
+    if (isOpenLead(l)) buttons.push(`<button class="text-btn spacer" type="button" data-panel="lost">Mark lost</button>`);
+    return `<div class="actions">${buttons.join("")}</div>`;
+  }
+
+  function renderLeadItems() {
+    const L = state.leads, box = $("items");
+    if (!L.loaded) { box.innerHTML = emptyBox("Loading leads…"); return; }
+    if (L.error) { box.innerHTML = errorBox(L.error); return; }
+    const list = leadsShown();
+    if (!list.length) {
+      box.innerHTML = !L.items.length ? emptyBox("No leads yet.", "Use Add lead to create the first one.") : emptyBox("No leads match.", "Try a different name, academy or status.");
+      return;
+    }
+    box.innerHTML = list.map((l) => {
+      const due = leadNeedsFollowUp(l);
+      const rows = [["", labelOf(LEAD_STATUSES, l.status)]];
+      if (due) rows.push(["alert", "Follow-up due"]);
+      else if (l.next_contact) rows.push(["", "Follow-up " + fmt(l.next_contact)]);
+      if (l.age_group) rows.push(["", labelOf(AGE_GROUPS, l.age_group)]);
+      if (l.academy) rows.push(["", labelOf(ACADEMIES, l.academy)]);
+      if (l.program) rows.push(["", labelOf(PROGRAMS, l.program)]);
+      if (l.origin) rows.push(["", "From " + labelOf(ORIGINS, l.origin).toLowerCase()]);
+      if (l.first_contact) rows.push(["", "First contact " + fmt(l.first_contact)]);
+      if (l.last_contact) rows.push(["", "Last contact " + fmt(l.last_contact)]);
+      if (l.status === "lost" && l.lost_reason) rows.push(["", "Lost: " + l.lost_reason]);
+      return `
+      <article class="card${due ? " attention" : ""}" data-kind="lead" data-id="${l.id}">
+        <div class="plate">${plateHtml(rows)}</div>
+        <div>
+          <h2>${esc(l.name)}</h2>
+          <p class="meta">${esc(l.phone || "No phone number")}</p>
+          <div class="controls">${followUpField(l)}</div>
+          ${leadActions(l)}
+          ${panelFor("lead", l)}
+          ${contactsHtml("lead", l)}
+          ${commentsHtml("lead", l, l.status !== "lost")}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  async function reactivateLeads() {
+    const L = state.leads;
+    L.busy = true; renderReactivate();
+    const since = new Date(); since.setDate(since.getDate() - REACTIVATION_DAYS);
+    let created = null;
+    try { created = await send("/drafts/generate/reactivation?lost_since=" + isoLocal(since) + "&to_send=" + todayISO()); }
+    catch (e) { notify(e.message, "error"); }
+    try { await loadDrafts(); await loadLeads(); } catch { /* the notice above already explains what failed */ }
+    L.busy = false;
+    renderNav();
+    if (state.view === "leads") { renderReactivate(); renderLeadTabs(); renderLeadItems(); }
+    if (created) {
+      const n = created.length;
+      notify(n ? "Wrote " + n + " reactivation " + (n === 1 ? "draft" : "drafts") : "No leads to reactivate",
+        "info", n ? { label: "View drafts", run: () => { state.drafts.tab = "reactivation"; state.drafts.status = "open"; showView("drafts"); } } : null);
+    }
+  }
+
+  /* ================= STUDENTS ================= */
+  const stActive = (s) => !s.end_date;
+  const stRules = {
+    all: () => true,
+    followup: (s, t) => stActive(s) && !!s.next_contact && s.next_contact <= t,
+    renewal: (s, t) => stActive(s) && s.payment_type === "pif" && !!s.plan_end && t <= s.plan_end && s.plan_end <= addMonths(t, 1),
+    birthday: (s, t) => !!s.date_of_birth && s.date_of_birth.slice(5) === t.slice(5),
+    welcome: (s, t) => stActive(s) && !!s.start_date && (daysBetween(s.start_date, t) === 7 || t === addMonths(s.start_date, 1)),
+    owing: (s) => s.amount_due_cents !== 0,
+  };
+  const STUDENT_RULES = [["all", "Everyone"], ["followup", "Follow-up due"], ["renewal", "Renewal due"], ["birthday", "Birthday today"], ["welcome", "Welcome"], ["owing", "Owing"]];
+
+  function renderStudentTabs() {
+    const S = state.students, t = todayISO();
+    const active = S.items.filter(stActive).length, past = S.items.length - active;
+    $("subnav2").innerHTML = [["active", "Active", active], ["past", "Past", past]].map(([key, label, n]) =>
+      `<button class="seg" type="button" data-group="${key}" aria-pressed="${S.group === key}">${label}${countBlock(n)}</button>`).join("");
+    const inGroup = S.items.filter((s) => (S.group === "active" ? stActive(s) : !stActive(s)));
+    $("subnav").innerHTML = STUDENT_RULES.map(([key, label]) => {
+      const n = key === "all" ? 0 : inGroup.filter((s) => stRules[key](s, t)).length;
+      return `<button class="seg" type="button" data-rule="${key}" aria-pressed="${S.rule === key}">${label}${countBlock(n)}</button>`;
+    }).join("");
+  }
+
+  function studentsShown() {
+    const S = state.students, q = norm(S.query.trim()), t = todayISO();
+    return S.items
+      .filter((s) => (S.group === "active" ? stActive(s) : !stActive(s)) && stRules[S.rule](s, t) &&
+        (!S.stateFilter || s.state === S.stateFilter) && (!S.payment || s.payment_type === S.payment) &&
+        (!q || norm(s.name).includes(q)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function studentActions(s) {
+    const buttons = [panelBtn("contact", "Log contact", true), panelBtn("charge", "Charge"),
+      `<button class="btn" type="button" data-panel="pay" ${s.amount_due_cents > 0 ? "" : "disabled"}>Register payment</button>`,
+      panelBtn("edit", "Edit details")];
+    buttons.push(stActive(s)
+      ? `<button class="text-btn spacer" type="button" data-panel="leave">Mark as left</button>`
+      : `<button class="text-btn spacer" type="button" data-action="reinstate">Reinstate</button>`);
+    return `<div class="actions">${buttons.join("")}</div>`;
+  }
+
+  function renderStudentItems() {
+    const S = state.students, box = $("items");
+    if (!S.loaded) { box.innerHTML = emptyBox("Loading students…"); return; }
+    if (S.error) { box.innerHTML = errorBox(S.error); return; }
+    const list = studentsShown();
+    if (!list.length) {
+      box.innerHTML = !S.items.length ? emptyBox("No students yet.", "Use Add student, or convert a lead.") : emptyBox("No students match.", "Try a different name or filter.");
+      return;
+    }
+    const today = todayISO();
+    box.innerHTML = list.map((s) => {
+      const atRisk = s.state === "in_risk", owes = s.amount_due_cents > 0, due = stRules.followup(s, today);
+      const rows = [[atRisk ? "alert" : "", s.state ? labelOf(STUDENT_STATES, s.state) : "No state"]];
+      if (owes) rows.push(["alert", "Owes " + money(s.amount_due_cents)]);
+      else if (s.amount_due_cents < 0) rows.push(["", "Credit " + money(-s.amount_due_cents)]);
+      if (due) rows.push(["alert", "Follow-up due"]);
+      else if (s.next_contact) rows.push(["", "Follow-up " + fmt(s.next_contact)]);
+      rows.push(["", labelOf(PAYMENTS, s.payment_type)]);
+      rows.push(["", labelOf(ACADEMIES, s.academy)]);
+      if (s.program) rows.push(["", labelOf(PROGRAMS, s.program)]);
+      if (s.teacher) rows.push(["", "Teacher " + s.teacher]);
+      if (s.date_of_birth) rows.push(["", "Age " + ageOn(s.date_of_birth, today) + (stRules.birthday(s, today) ? ", birthday today" : "")]);
+      if (s.plan_end) rows.push(["", (daysBetween(today, s.plan_end) < 0 ? "Plan ended " : "Plan ends ") + fmt(s.plan_end)]);
+      if (s.start_date) rows.push(["", "Started " + fmt(s.start_date)]);
+      if (s.end_date) rows.push(["", "Left " + fmt(s.end_date)]);
+      const options = (s.state ? "" : `<option value="" selected disabled>No state</option>`) +
+        STUDENT_STATES.map(([k, label]) => `<option value="${k}" ${s.state === k ? "selected" : ""}>${label}</option>`).join("");
+      return `
+      <article class="card${atRisk || owes || due ? " attention" : ""}" data-kind="student" data-id="${s.id}">
+        <div class="plate">${plateHtml(rows)}</div>
+        <div>
+          <h2>${esc(s.name)}</h2>
+          <p class="meta">${esc(s.phone || "No phone number")}</p>
+          <div class="controls">
+            <label class="field">State<select class="js-state">${options}</select></label>
+            ${followUpField(s)}
+          </div>
+          ${studentActions(s)}
+          ${panelFor("student", s)}
+          ${contactsHtml("student", s)}
+          ${commentsHtml("student", s)}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  /* ================= FORM SUBMISSION ================= */
+  const present = (v) => (v !== undefined && v !== "" ? v : undefined);
+
+  async function submitForm(type, kind, id, v) {
+    const fail = (m) => notify(m, "error");
+    try {
+      if (type === "new-lead") {
+        const body = { name: v.name.trim() };
+        for (const k of ["phone", "origin", "academy", "age_group", "program", "next_contact"]) if (present(v[k])) body[k] = v[k];
+        const lead = await send("/leads", "POST", body);
+        state.leads.items = [lead, ...state.leads.items]; indexPeople();
+        state.panel = null; notify("Lead added"); return renderEntityViews();
+      }
+      if (type === "new-student") {
+        const cents = toCents(v.amount_due || "0");
+        if (Number.isNaN(cents) || cents < 0) return fail("Enter the amount owed as a number, or leave 0.");
+        const student = await send("/students", "POST", {
+          name: v.name.trim(), phone: v.phone.trim(), date_of_birth: v.date_of_birth, start_date: v.start_date,
+          academy: v.academy, payment_type: v.payment_type, amount_due_cents: cents,
+        });
+        state.students.items = [student, ...state.students.items]; indexPeople();
+        state.panel = null; notify("Student added"); return renderEntityViews();
+      }
+
+      if (type === "lead-contact") {
+        const answered = v.answered === "yes";
+        if (answered && v.outcome === "lost" && !(v.lost_reason || "").trim()) return fail("A lost lead needs a reason.");
+        const body = { when: v.when, channel: v.channel, answered };
+        if (answered && present(v.outcome)) body.outcome = v.outcome;
+        if (answered && v.outcome === "lost") body.lost_reason = v.lost_reason.trim();
+        return changeEntity("lead", id, "/leads/" + id + "/contacts", "POST", body, "Contact logged");
+      }
+      if (type === "lead-lost") return changeEntity("lead", id, "/leads/" + id + "/lost", "POST", { reason: v.reason.trim() }, "Marked as lost");
+      if (type === "lead-edit") {
+        const body = { phone: v.phone.trim() || null };
+        for (const k of ["origin", "academy", "age_group", "program"]) body[k] = v[k] || null;
+        return changeEntity("lead", id, "/leads/" + id, "PATCH", body, "Details saved");
+      }
+      if (type === "lead-convert") {
+        const lead = leadById.get(id);
+        const body = { date_of_birth: v.date_of_birth, payment: v.payment, program: v.program };
+        if (present(v.start_date)) body.start_date = v.start_date;
+        if (!lead.academy) body.academy = v.academy;
+        if (!lead.phone) body.phone = v.phone.trim();
+        const student = await send("/leads/" + id + "/convert", "POST", body);
+        state.students.items = [student, ...state.students.items.filter((s) => s.id !== student.id)];
+        await loadLeads();
+        state.panel = null;
+        notify(lead.name + " is now a student", "info", { label: "View student", run: () => {
+          state.students.group = "active"; state.students.rule = "all"; state.students.stateFilter = ""; state.students.payment = "";
+          state.students.query = student.name; showView("students");
+        } });
+        return renderEntityViews();
+      }
+
+      if (type === "student-contact")
+        return changeEntity("student", id, "/students/" + id + "/contacts", "POST", { when: v.when, channel: v.channel, answered: v.answered === "yes" }, "Contact logged");
+      if (type === "student-charge" || type === "student-pay") {
+        const cents = toCents(v.amount), s = studentById.get(id);
+        if (!(cents > 0)) return fail("Enter an amount above zero.");
+        if (type === "student-pay" && cents > s.amount_due_cents) return fail("That is more than the " + money(s.amount_due_cents) + " owed.");
+        const path = "/students/" + id + (type === "student-charge" ? "/charge-fee" : "/register-payment") + "?amount=" + cents;
+        return changeEntity("student", id, path, "POST", undefined, type === "student-charge" ? "Charge added" : "Payment registered");
+      }
+      if (type === "student-leave") return changeEntity("student", id, "/students/" + id, "PATCH", { end_date: v.end_date }, "Marked as left");
+      if (type === "student-edit") {
+        const body = { phone: v.phone.trim(), academy: v.academy, payment_type: v.payment_type,
+          teacher: v.teacher.trim() || null, program: v.program || null, pin: v.pin.trim() || null };
+        return changeEntity("student", id, "/students/" + id, "PATCH", body, "Details saved");
+      }
+    } catch (e) { notify(e.message, "error"); }
+  }
+
+  const SIMPLE_LEAD_ACTIONS = {
+    scheduling: ["/scheduling", "Moved to scheduling"], "book-intro": ["/intro", "Intro booked"],
+    "intro-done": ["/intro/done", "Intro marked as done"], "cancel-intro": ["/intro/cancel", "Intro cancelled"],
+    reopen: ["/reopen", "Lead reopened"],
+  };
+
+  /* ================= EVENTS ================= */
+  const view = $("view");
+
+  $("nav").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]");
+    if (b) showView(b.dataset.view);   // clicking the open tab refreshes it
+  });
+
+  view.addEventListener("click", (e) => {
+    const t = e.target;
+    let b;
+    if (t.closest("#generate")) return generateDrafts();
+    if (t.closest("#reactivate")) return reactivateLeads();
+    if (t.closest("#addLead")) return openPanel("new-lead", "new-lead");
+    if (t.closest("#addStudent")) return openPanel("new-student", "new-student");
+    if ((b = t.closest("[data-tab]"))) { state.drafts.tab = b.dataset.tab; state.drafts.confirming = null; return renderDraftTabs(), renderDraftItems(); }
+    if ((b = t.closest("[data-dstatus]"))) { state.drafts.status = b.dataset.dstatus; state.drafts.confirming = null; return renderDraftTabs(), renderDraftItems(); }
+    if ((b = t.closest("[data-lstatus]"))) { state.leads.status = b.dataset.lstatus; return renderLeadTabs(), renderLeadItems(); }
+    if ((b = t.closest("[data-group]"))) { state.students.group = b.dataset.group; return renderStudentTabs(), renderStudentItems(); }
+    if ((b = t.closest("[data-rule]"))) { state.students.rule = b.dataset.rule; return renderStudentTabs(), renderStudentItems(); }
+    if (t.closest('[data-action="close-panel"]')) return closePanel();
+    if ((b = t.closest("[data-panel]"))) {
+      const card = b.closest(".card");
+      return openPanel((card.dataset.kind === "lead" ? "l:" : "s:") + card.dataset.id, b.dataset.panel);
+    }
+    if ((b = t.closest("[data-action]"))) {
+      const card = b.closest(".card");
+      if (!card) return;
+      const kind = card.dataset.kind, id = Number(card.dataset.id), action = b.dataset.action;
+      if (kind === "draft") { const d = state.drafts.items.find((x) => x.id === id); if (d) draftAction(action, d, card); return; }
+      if (action === "comment") return addComment(kind, id, card);
+      if (action === "clear-date") return changeEntity(kind, id, entityPath(kind, id), "PATCH", { next_contact: null }, "Follow-up date cleared", { closePanelOnSuccess: false });
+      if (action === "reinstate") return changeEntity("student", id, "/students/" + id, "PATCH", { end_date: null }, "Student reinstated");
+      if (action === "pay-full") {
+        const s = studentById.get(id);
+        if (state.panel) state.panel.values.amount = (s.amount_due_cents / 100).toFixed(2);
+        return renderStudentItems();
+      }
+      if (SIMPLE_LEAD_ACTIONS[action]) {
+        const [path, done] = SIMPLE_LEAD_ACTIONS[action];
+        card.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        return changeEntity("lead", id, "/leads/" + id + path, "POST", undefined, done);
+      }
+    }
+  });
+
+  view.addEventListener("submit", (e) => {
+    const form = e.target.closest("form.panel");
+    if (!form) return;
+    e.preventDefault();
+    const card = form.closest(".card");
+    const kind = card ? card.dataset.kind : null, id = card ? Number(card.dataset.id) : null;
+    const v = Object.fromEntries(new FormData(form).entries());
+    submitForm(form.dataset.type, kind, id, v);
+  });
+
+  function onField(e) {
+    const t = e.target;
+    if (t.closest("form.panel") && t.name && state.panel) { state.panel.values[t.name] = t.value; return true; }
+    return false;
+  }
+
+  view.addEventListener("input", (e) => {
+    const t = e.target;
+    if (onField(e)) return;
+    if (t.id === "search") {
+      if (state.view === "leads") { state.leads.query = t.value; renderLeadItems(); }
+      else { state.students.query = t.value; renderStudentItems(); }
+      return;
+    }
+    if (t.classList.contains("js-draft")) {
+      const id = Number(t.dataset.id), d = state.drafts.items.find((x) => x.id === id);
+      state.drafts.edits.set(id, t.value);
+      const save = t.closest(".card").querySelector('[data-action="save"]');
+      if (save && d) save.disabled = !draftDirty(d);
+      t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px";
+      return;
+    }
+    if (t.classList.contains("js-comment")) {
+      state.commentText.set(t.dataset.key, t.value);
+      t.closest(".comment-form").querySelector("button").disabled = !t.value.trim();
+    }
+  });
+
+  view.addEventListener("change", (e) => {
+    const t = e.target;
+    if (onField(e)) return;
+    if (t.id === "filterAcademy") { state.leads.academy = t.value; return renderLeadItems(); }
+    if (t.id === "filterState") { state.students.stateFilter = t.value; return renderStudentItems(); }
+    if (t.id === "filterPayment") { state.students.payment = t.value; return renderStudentItems(); }
+    const card = t.closest(".card");
+    if (!card) return;
+    const kind = card.dataset.kind, id = Number(card.dataset.id);
+    if (t.classList.contains("js-date"))
+      changeEntity(kind, id, entityPath(kind, id), "PATCH", { next_contact: t.value || null }, t.value ? "Follow-up date saved" : "Follow-up date cleared", { closePanelOnSuccess: false });
+    if (t.classList.contains("js-state") && t.value)
+      changeEntity("student", id, "/students/" + id, "PATCH", { state: t.value }, "State saved", { closePanelOnSuccess: false });
+  });
+
+  view.addEventListener("toggle", (e) => {
+    const t = e.target;
+    if (t.tagName === "DETAILS" && t.dataset.key) {
+      if (t.open) state.openComments.add(t.dataset.key); else state.openComments.delete(t.dataset.key);
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.panel) closePanel(); });
+  window.addEventListener("resize", autosize);
+  window.addEventListener("hashchange", () => {
+    const v = location.hash.slice(1);
+    if (VIEWS.includes(v) && v !== state.view) showView(v);
+  });
+
+  /* ================= START ================= */
+  (async function init() {
+    $("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    const start = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "drafts";
+    state.view = start;
+    renderNav(); renderShell();
+    await Promise.allSettled([loadLeads(), loadStudents()]);
+    try { await loadDrafts(); } catch (e) { state.drafts.loaded = true; notify(e.message, "error"); }
+    renderNav(); renderBody();
+  })();
+</script>
+</body>
+</html>

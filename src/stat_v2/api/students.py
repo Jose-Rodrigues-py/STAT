@@ -53,7 +53,6 @@ def add_student(body: StudentCreate, repo: StudentRepository = Depends(get_stude
 
 @router.get("", response_model = list[StudentOut])
 def get_all(repo: StudentRepository = Depends(get_student_repo)):
-    """ for testing the endpoints """
     return _many(get_all_students(repo))
 
 

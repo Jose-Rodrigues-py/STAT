@@ -109,7 +109,7 @@ def create_for_leads_followup(writer: MessageWriter, lead_repo: LeadRepository, 
 def generate_all_drafts(
     *, writer: MessageWriter, student_repo: StudentRepository, 
     lead_repo: LeadRepository, draft_repo: DraftRepository, 
-    lost_since: date, when: date
+    when: date
     ) -> list[Draft]:
     batches = [
         create_for_in_risk(writer, student_repo, draft_repo, when),
@@ -119,7 +119,6 @@ def generate_all_drafts(
         create_for_renewals(writer, student_repo, draft_repo, when),
         create_for_follow_up(writer, student_repo, draft_repo, when),
         create_for_welcoming_follow_up(writer, student_repo, draft_repo, when),
-        create_for_reactivation(writer, lead_repo, draft_repo, lost_since, when),
         create_for_leads_followup(writer, lead_repo, draft_repo, when)
     ]
     return [draft for batch in batches for draft in batch]
